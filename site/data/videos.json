@@ -1,0 +1,463 @@
+[
+  {
+    "id": "a3I38aPxHcM",
+    "title": "SnowflakeのデータをコピーせずにOracle AI Data Platform（AIDP）の外部カタログからSQLで読んでみてみた",
+    "published": "2026-12-15T03:34:20+00:00",
+    "refs": [
+      "abc040a3c1a95492dc6c"
+    ],
+    "article": "abc040a3c1a95492dc6c",
+    "via": "description"
+  },
+  {
+    "id": "45j1ipxsiGs",
+    "title": "Oracle Spatial × 機械学習：海から近い順でいい？ 道路照明灯の点検候補を予測して地図で見てみた",
+    "published": "2026-12-07T00:16:52+00:00",
+    "refs": [
+      "0025a3811a6b01f4ff6e",
+      "02dc0a759b0fdd5e3148"
+    ],
+    "article": "0025a3811a6b01f4ff6e",
+    "via": "manual"
+  },
+  {
+    "id": "f3aBNQdLN2o",
+    "title": "この設備、海から何メートル？ Oracle Spatial Studioで道路照明灯の海岸距離を可視化してみた",
+    "published": "2026-12-01T23:44:23+00:00",
+    "refs": [
+      "02dc0a759b0fdd5e3148"
+    ],
+    "article": "02dc0a759b0fdd5e3148",
+    "via": "manual"
+  },
+  {
+    "id": "Zr4ycSDwHXE",
+    "title": "Oracle AI Database Private Agent Factory 26.7 を 26.10 へ Upgrade してみてみたマイムービー 45",
+    "published": "2026-11-24T02:57:28+00:00",
+    "refs": [
+      "1bcbbca66f02ffb718ce",
+      "de8732a3d1ebc441af10"
+    ],
+    "article": "1bcbbca66f02ffb718ce",
+    "via": "manual"
+  },
+  {
+    "id": "IayMvx6e8Vo",
+    "title": "【AIDP第3回】Oracle AI Data PlatformのAI Computeで東京都の地域分析AIエージェントを作成してみてみた",
+    "published": "2026-11-18T00:54:51+00:00",
+    "refs": [
+      "c1f84fb7ebd532877171"
+    ],
+    "article": "c1f84fb7ebd532877171",
+    "via": "manual"
+  },
+  {
+    "id": "J17iXKwdBEU",
+    "title": "【AIDP第2回】国勢調査2020→2025を比較！機械学習（K-means）で街を分類し、生成AIで説明してみてみた",
+    "published": "2026-11-10T22:49:25+00:00",
+    "refs": [
+      "bb1797084e149519279e"
+    ],
+    "article": "bb1797084e149519279e",
+    "via": "both"
+  },
+  {
+    "id": "uGnopDJ78Y0",
+    "title": "Oracle AI World 2026 振り返り：Larry Ellison、Sam Altmanらの6講演から、AIに仕事を任せる仕組みを整理してみてみた",
+    "published": "2026-11-04T00:17:44+00:00",
+    "refs": [
+      "fb1d5dded8654002d2c1",
+      "8225fd0ff29603549ab8"
+    ],
+    "article": "8225fd0ff29603549ab8",
+    "via": "both"
+  },
+  {
+    "id": "nuNZH2rsDQY",
+    "title": "Oracle AI World 2026 開幕！",
+    "published": "2026-10-25T23:39:31+00:00",
+    "refs": [
+      "fb1d5dded8654002d2c1"
+    ],
+    "article": "fb1d5dded8654002d2c1",
+    "via": "both"
+  },
+  {
+    "id": "Ns1qPBnS0zQ",
+    "title": "Oracle AI Data Platform(AIDP) にオープンデータを取り込んで東京都62市区町村を分析してみてみた",
+    "published": "2026-10-21T01:22:51+00:00",
+    "refs": [
+      "399e0042896dcc4c0b4c"
+    ],
+    "article": "399e0042896dcc4c0b4c",
+    "via": "both"
+  },
+  {
+    "id": "Zp2MArXi9WU",
+    "title": "20年前のDB設計が自律型AIを動かす",
+    "published": "2026-10-16T05:17:54+00:00",
+    "refs": [
+      "3661216f00cc9f5629cb"
+    ],
+    "article": "3661216f00cc9f5629cb",
+    "via": "both"
+  },
+  {
+    "id": "ZWrsYO863Hk",
+    "title": "Select AI入門：多言語からAI Ready Data、SQL＋RAGまで整理してみてみた",
+    "published": "2026-10-16T04:34:38+00:00",
+    "refs": [],
+    "article": "3661216f00cc9f5629cb",
+    "via": "article"
+  },
+  {
+    "id": "lT7HXC43m6Q",
+    "title": "Autonomous AI Lakehouseのデータを Ontologyでつないで Private Agent Factoryから NL2SQL＋RAG＋Knowledge Graphしてみてみた",
+    "published": "2026-10-06T22:54:23+00:00",
+    "refs": [],
+    "article": "281689da5d9ee8c39540",
+    "via": "article"
+  },
+  {
+    "id": "4Crw48ktnvE",
+    "title": "oracle-ai-ready-data Skill 第3回：ANNOTATIONSとDomainの意味情報を可視化し、Select AIで確認してみてみた",
+    "published": "2026-09-30T01:29:34+00:00",
+    "refs": [
+      "d794f229ba4e97b541fc"
+    ],
+    "article": "d794f229ba4e97b541fc",
+    "via": "both"
+  },
+  {
+    "id": "2SdLdi-0JfY",
+    "title": "OpenAI APIキーをOCI VaultとResource PrincipalでセキュアにしてSelect AIしてみてみた",
+    "published": "2026-09-24T06:16:57+00:00",
+    "refs": [
+      "a5f34349c0b6ba8f3f62"
+    ],
+    "article": "a5f34349c0b6ba8f3f62",
+    "via": "both"
+  },
+  {
+    "id": "3rYeahtkQ5g",
+    "title": "Oracle AI Database の COMMENT・ANNOTATIONS・Domainの違いを整理して Select AIで試してみてみた",
+    "published": "2026-09-15T00:51:53+00:00",
+    "refs": [
+      "b359aa1a55342c280840"
+    ],
+    "article": "b359aa1a55342c280840",
+    "via": "both"
+  },
+  {
+    "id": "w94dySq5gjY",
+    "title": "Select AIが Metadataから SQLを生成する仕組みと AI Ready Dataを整理してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "3cb311b037a975739948",
+    "via": "article"
+  },
+  {
+    "id": "C8OiusreTRg",
+    "title": "Autonomous AI Databaseの ResourcePrincipalを使用して OCI ユーザーの API署名鍵不要で Select AIしてみてみた",
+    "published": null,
+    "refs": [],
+    "article": "b4b0072073d6edcb0907",
+    "via": "article"
+  },
+  {
+    "id": "5N_Rl9tfzJk",
+    "title": "Autonomous AI Lakehouse × Private Agent Factoryで音楽フェス運営分析 AI Agentを作ってみてみた",
+    "published": null,
+    "refs": [],
+    "article": "ad6a82f1cfe0ebc72f43",
+    "via": "article"
+  },
+  {
+    "id": "z3S2CTRxtEw",
+    "title": "Oracle AI Database Private Agent Factory 26.4 を 26.7 へ Upgrade してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "de8732a3d1ebc441af10",
+    "via": "article"
+  },
+  {
+    "id": "_ut6zI9_C0I",
+    "title": "Oracle AI Database Private Agent Factory を構築してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "283df4e144ad785ad99b",
+    "via": "article"
+  },
+  {
+    "id": "H7hk0qHjEY0",
+    "title": "OCI Data Catalog 第4回：Data LakeとADBのRDBMS、Vector Storeを統合し、Select AIとRAGでLakehouseを検索してみた",
+    "published": null,
+    "refs": [],
+    "article": "6d67f981b547f181d644",
+    "via": "article"
+  },
+  {
+    "id": "SkjCh4_fZZE",
+    "title": "Data Lake、Lakehouse、Iceberg、RDBMSをレイヤーで整理してみてみた ～Data CatalogからAI時代のData & AI Platformへ～",
+    "published": null,
+    "refs": [],
+    "article": "04aecee018da54b1b578",
+    "via": "article"
+  },
+  {
+    "id": "dhBFMR9wBzo",
+    "title": "OCI Data Catalog 第3回：Object Storage上のOracle DatabaseマニュアルPDFでSelect AI with RAGを構築してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "704f8f380fee205e06d1",
+    "via": "article"
+  },
+  {
+    "id": "oRmlm2AUxyM",
+    "title": "OCI Data Catalog 第2回：Object Storage上のOracle Databaseマニュアルと文書インベントリParquetをカタログ化してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "bb431a6bd37fb1ef0cd6",
+    "via": "article"
+  },
+  {
+    "id": "hynpVCbLiE4",
+    "title": "Data CatalogでObject Storage内のCSVとParquetを自動カタログ化してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "d23855d5634f528f796c",
+    "via": "article"
+  },
+  {
+    "id": "a6-hWrdaqko",
+    "title": "oracle-ai-ready-data Skill 第2回: Databaseのメタデータを整備してAI Readyスコアを0.22から0.97へ改善し、Select AIで確認してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "6a2a3e6992ab0eb93d7a",
+    "via": "article"
+  },
+  {
+    "id": "SF157TLAApY",
+    "title": "S3上の大量ログを Oracle Autonomous AI Lakehouseで分析する：外部表、Parquet、SQL、Vector Search、RAGの使い分け",
+    "published": null,
+    "refs": [],
+    "article": "2eafd347f90e80c46005",
+    "via": "article"
+  },
+  {
+    "id": "eIXCd-pdyxo",
+    "title": "Oracle Autonomous AI Lakehouse で考えるデータ配置と AI活用の広がり",
+    "published": null,
+    "refs": [],
+    "article": "0e42854634b2c5a371fa",
+    "via": "article"
+  },
+  {
+    "id": "2DgJF4OA5Lo",
+    "title": "Oracle GDAI で実現するグローバル分散 AI データベースを整理してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "ed7856c563798df39a27",
+    "via": "article"
+  },
+  {
+    "id": "t4RtrX_V6lI",
+    "title": "oracle ai ready data Skill で Oracle Database のスキーマを AI Ready Data 評価してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "3b9ccefff059ff1ab40d",
+    "via": "article"
+  },
+  {
+    "id": "mcFJdr3eeDQ",
+    "title": "Oracle AI Database@AWS で Autonomous AI Database Serverless を作成してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "06f3bca71ae6378a844e",
+    "via": "article"
+  },
+  {
+    "id": "uVov5GlYRxI",
+    "title": "Codex + Oracle DB SkillsでOracle Databaseの実行計画レビューをしてみてみた",
+    "published": null,
+    "refs": [],
+    "article": "45e2c49630fd002cf493",
+    "via": "article"
+  },
+  {
+    "id": "EPozpdRaMaQ",
+    "title": "Oracle AI Database@Google Cloud で Exadata を作成してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "02fd327e01146f79c45c",
+    "via": "article"
+  },
+  {
+    "id": "ezm-iEgFeQw",
+    "title": "Oracle Interconnect for AWS のプレビュー版をためしてみてみた",
+    "published": null,
+    "refs": [],
+    "article": "a9734df1336e46e83315",
+    "via": "article"
+  },
+  {
+    "id": "ma6Iv6IFtR4",
+    "title": "OCI X12 Standard Acceleron Computeで Intel AMXの効果を oneDNNと OpenVINO GenAIで確認してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "e6f8f5f7867d335814dd",
+    "via": "article"
+  },
+  {
+    "id": "zz1wU3l1r9w",
+    "title": "Oracle Exadata@AWS を作成してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "92cf7e55a955be1a4bbd",
+    "via": "article"
+  },
+  {
+    "id": "gXQXEbwG-9k",
+    "title": "OCI Enterprise AI で作る RAG アプリ入門 〜 Object Storage / Vector Store / file search を試してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "42817c3ca57404911d2b",
+    "via": "article"
+  },
+  {
+    "id": "4M6WyBPryxs",
+    "title": "Exadata へ Oracle  ACFS NAS MAXを設定してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "b05b23fb02ae1a9a7349",
+    "via": "article"
+  },
+  {
+    "id": "mtHBDz0Wgyk",
+    "title": "Oracle AI Database 26ai Automatic In-Memory (AIM) をためしてみてみた",
+    "published": null,
+    "refs": [],
+    "article": "c38985bbf0ec13bf91b7",
+    "via": "article"
+  },
+  {
+    "id": "j27KvohOlIc",
+    "title": "Oracle Exadata AI Database@Azure Active Data Guard で DR 構成をしてみてみた",
+    "published": null,
+    "refs": [],
+    "article": "4bb54995083b56d81a70",
+    "via": "article"
+  },
+  {
+    "id": "LwfmyfNgiF0",
+    "title": "Oracle AI Database In-Memory でクエリを1000倍高速化してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "3d0e5b5f55598feebdff",
+    "via": "article"
+  },
+  {
+    "id": "VXkPSsNuE-c",
+    "title": "Oracle Advanced Cluster File System ACFS を設定してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "d77db1a51bd2b56bf862",
+    "via": "article"
+  },
+  {
+    "id": "rsoHb-rGk5k",
+    "title": "qperf をインストールして TCP, UDP レイテンシ遅延をマイクロ秒μs単位で測定してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "7ee5cc026ef8227843ff",
+    "via": "article"
+  },
+  {
+    "id": "sJ-JYPXoDSU",
+    "title": "Oracle Cloud AI Speech で動画の音声をテキストに変換してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "00e3d706baea5297cd89",
+    "via": "article"
+  },
+  {
+    "id": "1v5sfKLQiIw",
+    "title": "[解説] Windows へ netperf をインストールして TCP, UDP レイテンシ(遅延)をマイクロ秒(μs)単位で測定してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "20403698993c5e20396a",
+    "via": "article"
+  },
+  {
+    "id": "43BvG_lh4Vw",
+    "title": "[解説] iPhone に iPerf3 を入れて Oracle Cloud 仮想マシンへインターネット帯域測定してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "15df5bdf54024e5a9f21",
+    "via": "article"
+  },
+  {
+    "id": "Wyu2xsOsP00",
+    "title": "[解説] Oracle Exadata Database@Azure を作成してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "8042f861553033c1cdae",
+    "via": "article"
+  },
+  {
+    "id": "p0ATwmgyDQU",
+    "title": "[解説] Oracle Autonomous AI Lakehouse 26ai がリリースされたので作成してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "c28680076b0c02617796",
+    "via": "article"
+  },
+  {
+    "id": "EKr2eSMn9f8",
+    "title": "[解説] Oracle AI Database 26ai がリリースされたので作成してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "09159bbf11eea7b26734",
+    "via": "article"
+  },
+  {
+    "id": "OLR59YUMHbA",
+    "title": "Fujitsu クラウドサービス powered by Oracle Alloy へログインしてみてみた",
+    "published": null,
+    "refs": [],
+    "article": "a9b14c61fe8a1c02669a",
+    "via": "article"
+  },
+  {
+    "id": "3JeivqOUl0k",
+    "title": "レイテンシ遅延とスループット帯域幅と帯域幅遅延積",
+    "published": null,
+    "refs": [],
+    "article": "5c39ef082a1a05404527",
+    "via": "article"
+  },
+  {
+    "id": "VYoKv-Ca2ek",
+    "title": "[Xmasスペシャル] 世界中に配置した Oracle Database を Data Guard で直列に繋ぎ世界一周してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "52ee2e3d3faa79a75df5",
+    "via": "article"
+  },
+  {
+    "id": "9r1vLB2rYe0",
+    "title": "[解説] VMware vSphere Hypervisor (ESXi) を PC自作してインストールしてみてみた",
+    "published": null,
+    "refs": [],
+    "article": "ffc4a04e6891ddc8dee2",
+    "via": "article"
+  },
+  {
+    "id": "eeM-NWBFKQc",
+    "title": "[解説] Spotify APIアクセスして Play Listデータ取得してみてみた",
+    "published": null,
+    "refs": [],
+    "article": "ba5c45511498b75aac27",
+    "via": "article"
+  }
+]
