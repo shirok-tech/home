@@ -33,9 +33,14 @@ jobs:
         run: npm run sync
       - name: Install Astro
         run: |
-          if test -f package-lock.json; then npm ci; else npm install; fi
+          npm ci
       - name: Build and validate the static website
         run: npm run build
+      - name: Smoke-test desktop and mobile in Chromium
+        run: |
+          npm install --prefix "$RUNNER_TEMP/lab-check" --ignore-scripts --no-audit --no-fund playwright@1.66.1
+          "$RUNNER_TEMP/lab-check/node_modules/.bin/playwright" install --with-deps chromium --only-shell
+          NODE_PATH="$RUNNER_TEMP/lab-check/node_modules" node test/browser.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: shirok-tech-lab
@@ -46,9 +51,7 @@ jobs:
         if: github.ref == 'refs/heads/redesign-v2'
         with:
           name: validated-inputs
-          path: |
-            site/data/qiita.json
-            site/package-lock.json
+          path: site/data/qiita.json
           if-no-files-found: error
           retention-days: 3
   snapshot:
@@ -63,12 +66,16 @@ jobs:
       - uses: actions/download-artifact@v4
         with:
           name: validated-inputs
-          path: site/
-      - name: Save the verified snapshot and dependency lock on the development branch
+          path: site/data/
+      - uses: actions/download-artifact@v4
+        with:
+          name: shirok-tech-lab
+          path: preview/astro/
+      - name: Save the verified catalog and preview only on the development branch
         run: |
-          git add -- site/data/qiita.json site/package-lock.json
+          git add -- site/data/qiita.json preview/astro/index.html preview/astro/archive/index.html preview/astro/art/*.webp
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh verified Qiita catalog and npm lock'
+          git commit -m 'Refresh verified Qiita catalog and Astro preview'
           git push origin HEAD:refs/heads/redesign-v2
