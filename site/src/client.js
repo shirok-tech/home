@@ -135,18 +135,28 @@ function cover(p){
 function link(href,cls,txt){
  const a=el('a',cls,txt);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a
 }
+const movies=JSON.parse($('#video-data').textContent);
+const movieById=new Map(movies.map(v=>[v.id,v]));
+const postById=new Map(posts.map(p=>[p.id,p]));
+const watch=id=>'https://www.youtube.com/watch?v='+id;
 function card(p){
  const a=link(p.url,'card'),d=el('div','detail'),m=el('div','meta'),t=el('div','taglist');
  m.append(el('b','',p.category),el('time','',p.date+'  ↗'));
  p.tags.slice(0,5).forEach(tag=>t.append(el('span','',tag)));
  d.append(m,el('h3','',p.title),t);a.append(cover(p),d);
- if(!p.video)return a;
+ if(!p.videoIds.length)return a;
  const frame=el('article','card');a.className='with-video';
- frame.append(a,link('https://www.youtube.com/watch?v='+p.video,'related','▶　解説動画を見る'));return frame
+ frame.append(a);
+ p.videoIds.forEach((id,i)=>{
+   const movie=link(watch(id),'related','▶　解説動画を見る'+(p.videoIds.length>1?' '+(i+1):''));
+   movie.title=movieById.get(id).title;
+   frame.append(movie)
+ });
+ return frame
 }
 let cat='すべて',q='';
 const norm=s=>s.normalize('NFKC').toLowerCase();
-const words=posts.map(p=>norm([p.title,...p.tags,p.label,p.cap,p.category].join(' ')));
+const words=posts.map(p=>norm([p.title,...p.tags,p.label,p.cap,p.category,...p.videoIds.map(id=>movieById.get(id).title)].join(' ')));
 let matches=[],visible=0;
 function appendPage(){
  const chunk=matches.slice(visible,visible+6);
@@ -157,13 +167,13 @@ function appendPage(){
 }
 function render(){
  const terms=norm(q).trim().split(/\s+/);
- matches=posts.filter((p,i)=>(cat==='すべて'||cat===p.category)&&terms.every(w=>words[i].includes(w)));
+ matches=posts.filter((p,i)=>(!$('#has-film').checked||p.videoIds.length)&&(cat==='すべて'||cat===p.category)&&terms.every(w=>words[i].includes(w)));
  visible=0;
  $('#cards').replaceChildren();
  appendPage();
- $('#info').hidden=!q&&cat==='すべて';
+ $('#info').hidden=!q&&cat==='すべて'&&!$('#has-film').checked;
  $('#info').replaceChildren(document.createTextNode((q?'「'+q+'」 ':'')+matches.length+' 件　'));
- const clear=el('button','outline','条件をクリア');clear.onclick=()=>search('');$('#info').append(clear);
+ const clear=el('button','outline','条件をクリア');clear.onclick=()=>{$('#has-film').checked=false;search('')};$('#info').append(clear);
  if(!matches.length)$('#info').append('　',link('https://qiita.com/search?q='+encodeURIComponent('user:shirok '+q),'out','Qiitaで探す ↗'));
  for(const b of $('#filters').children)b.setAttribute('aria-pressed',cat===b.textContent)
 }
@@ -173,20 +183,53 @@ for(const category of ['すべて','Database','Cloud','AI / RAG','Network','Tool
  b.onclick=()=>{cat=category;render()};$('#filters').append(b)
 }
 $('#more').onclick=appendPage;
+$('#has-film').onchange=render;
 function search(s){
  $('#query').value=s;q=s.trim();cat='すべて';dismiss();render();$('#articles').scrollIntoView()
 }
 $('#search').onsubmit=e=>{e.preventDefault();search($('#query').value)};
 $('#query').oninput=e=>{if(!e.target.value&&q){q='';render()}};
 for(const b of document.querySelectorAll('.hints button'))b.onclick=()=>search(b.textContent);
-for(const p of posts.filter(p=>p.video)){
- const frame=el('article','card'),a=link('https://www.youtube.com/watch?v='+p.video,''),art=cover(p),img=el('img');
- img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();
- img.src='https://i.ytimg.com/vi/'+p.video+'/hqdefault.jpg';
+function filmCard(v){
+ const post=postById.get(v.article);
+ const frame=el('article','card');
+ const a=link(watch(v.id),'');
+ const art=cover(post||{id:v.id,art:3,label:'YouTube',cap:'SHIROK TECH LAB'});
+ const img=el('img');
+ img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';
+ img.onerror=()=>img.remove();
  img.onload=()=>{if(img.naturalWidth<200)img.remove();else art.querySelector('strong').hidden=true};
- art.append(img,el('span','play','▶'));a.append(art,el('h3','',p.title));frame.append(a,link(p.url,'related','元の記事を読む ↗'));$('#movies').append(frame)
+ img.src='https://i.ytimg.com/vi/'+v.id+'/hqdefault.jpg';
+ art.append(img,el('span','play','▶'));
+ a.append(art);
+ if(v.date)a.append(el('time','',v.date));
+ a.append(el('h3','',v.title));
+ frame.append(a);
+ if(post)frame.append(link(post.url,'related','元の記事を読む ↗'));
+ return frame
 }
-render();highlight();
+let films=[],shown=0;
+function showFilms(){
+ const batch=films.slice(shown,shown+4);
+ $('#movies').append(...batch.map(filmCard));
+ shown+=batch.length;
+ $('#film-more').hidden=shown>=films.length;
+ $('#film-more').textContent='動画をもっと見る（'+shown+' / '+films.length+'） ↓';
+}
+function findFilms(){
+ const terms=norm($('#film-query').value).trim().split(/\s+/);
+ films=movies.filter(v=>{
+   const p=postById.get(v.article);
+   const hay=norm([v.title,p?.title,...(p?.tags||[]),p?.label,p?.cap].join(' '));
+   return terms.every(w=>hay.includes(w))
+ });
+ const n=films.filter(v=>v.article).length;
+ $('#film-status').textContent=films.length?'動画 '+films.length+' 本　うち記事付き '+n+' 本':'該当する動画がありません';
+ $('#movies').replaceChildren();shown=0;showFilms()
+}
+$('#film-query').oninput=findFilms;
+$('#film-more').onclick=showFilms;
+findFilms();render();highlight();
 const ASK_ENDPOINT = "https://ma27s6tvglwhdaarmn6wp3zu6i.apigateway.us-chicago-1.oci.customer-oci.com/rag/ask";
 let pending;
 function dismiss(){pending?.abort();$('#response').hidden=true}

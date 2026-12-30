@@ -28,12 +28,11 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install locked dependencies
+        run: npm ci
       - run: npm test
-      - name: Sync and verify all public Qiita articles
+      - name: Sync public Qiita articles and YouTube videos
         run: npm run sync
-      - name: Install Astro
-        run: |
-          npm ci
       - name: Build and validate the static website
         run: npm run build
       - name: Prepare browser tests
@@ -59,7 +58,7 @@ jobs:
         if: github.ref == 'refs/heads/redesign-v2'
         with:
           name: validated-inputs
-          path: site/data/qiita.json
+          path: site/data/*.json
           if-no-files-found: error
           retention-days: 3
   snapshot:
@@ -81,9 +80,9 @@ jobs:
           path: preview/astro/
       - name: Save the verified catalog and preview only on the development branch
         run: |
-          git add -- site/data/qiita.json preview/astro/index.html preview/astro/archive/index.html preview/astro/art/*.webp
+          git add -- site/data/qiita.json site/data/videos.json preview/astro/index.html preview/astro/archive/index.html preview/astro/art/*.webp
           if git diff --cached --quiet; then exit 0; fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Refresh verified Qiita catalog and Astro preview'
+          git commit -m 'Refresh verified Qiita and YouTube catalogs and Astro preview'
           git push origin HEAD:refs/heads/redesign-v2

@@ -21,7 +21,8 @@ const years = [...new Set(posts.map(p=>p.date.slice(0,4)))];
  <section id={'y'+year}>
  <h2>{year}年</h2>
  {posts.filter(p=>p.date.startsWith(year)).map(p=>(
- <article><time>{p.date}</time><a href={p.url} target="_blank" rel="noopener noreferrer">{p.title} ↗</a></article>
+ <article><time>{p.date}</time><div><a href={p.url} target="_blank" rel="noopener noreferrer">{p.title} ↗</a>
+   {p.videoIds.map((id,i)=><a class="archive-movie" href={'https://www.youtube.com/watch?v='+id} target="_blank" rel="noopener noreferrer">▶ 解説動画{p.videoIds.length>1?' '+(i+1):''}</a>)}</div></article>
  ))}
  <a href="#top" class="out">年代を選ぶ ↑</a>
  </section>

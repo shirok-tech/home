@@ -1,9 +1,11 @@
 ---
 import Hero from '../components/Hero.astro';
 import Series from '../components/Series.astro';
-import { posts } from '../catalog.mjs';
+import { posts, movies } from '../catalog.mjs';
 import css from '../styles.css?raw';
 import client from '../client.js?raw';
+const videoData = JSON.stringify(movies).replaceAll('<', '\\u003c');
+const linked = posts.filter(p=>p.videoIds.length).length;
 const payload = JSON.stringify(posts).replaceAll('<', '\\u003c');
 ---
 <!doctype html>
@@ -42,7 +44,10 @@ const payload = JSON.stringify(posts).replaceAll('<', '\\u003c');
 <section class="block" id="articles">
 <div class="row"><h2>技術記事<small>ARTICLES</small></h2><a class="out" href="https://qiita.com/shirok">Qiitaで全記事を見る <svg><use href="#arrow"/></svg></a></div>
 <p class="catalog-note">Qiita 公開記事 {posts.length} 件　<a href="./archive/index.html">年代別の一覧 →</a></p>
+<div class="filter-row">
 <div class="filters" id="filters" aria-label="記事のカテゴリ"></div>
+<label class="has-film"><input id="has-film" type="checkbox"> 解説動画あり（{linked}）</label>
+</div>
 <p id="info" role="status" hidden></p>
 <div class="grid" id="cards">
 {posts.slice(0,6).map(post=><a class="panel" href={post.url}><time>{post.date}</time><h3>{post.title}</h3></a>)}
@@ -52,7 +57,13 @@ const payload = JSON.stringify(posts).replaceAll('<', '\\u003c');
 <Series posts={posts} />
 <section class="block" id="videos">
 <div class="row"><h2>解説動画<small>VIDEOS</small></h2><a class="out" href="https://www.youtube.com/@shirokblog/videos">YouTubeで見る <svg><use href="#arrow"/></svg></a></div>
-<div class="grid" id="movies"></div></section>
+<div class="movie-tools">
+ <p id="film-status" role="status">動画 {movies.length} 本</p>
+ <input type="search" aria-label="解説動画を検索" id="film-query" placeholder="動画名・記事名・タグで検索" maxlength="160" />
+</div>
+<div class="grid" id="movies"></div>
+<button class="outline" id="film-more" hidden>動画をもっと見る</button>
+</section>
 <section class="block" id="projects"><h2>プロジェクト<small>PROJECTS</small></h2>
 <div class="duo"><a class="panel" href="https://github.com/shirok-tech/oracle-spatial-coast-distance"><h3>Oracle Spatial <svg><use href="#arrow"/></svg></h3><p>オープンデータから道路照明灯と海岸線の距離を計算するサンプル。</p></a>
 <a class="panel" href="https://github.com/shirok-tech/home"><h3>SHIROK TECH LAB <svg><use href="#arrow"/></svg></h3><p>このサイトのソースコードを GitHub で見る。</p></a></div></section>
@@ -62,6 +73,7 @@ const payload = JSON.stringify(posts).replaceAll('<', '\\u003c');
 </div></main>
 <footer><div class="wrap row"><span>© Shiro Kobayashi</span><div class="links"><a href="https://qiita.com/shirok">Qiita</a><a href="https://www.youtube.com/@shirokblog">YouTube</a><a href="https://medium.com/@sync2you">Medium</a><a href="https://open.spotify.com/show/6oKjUDfGdNq8MAHVdExA0a">Spotify</a><a href="https://x.com/shirok_oracle">X</a><a href="#top">上へ ↑</a></div></div></footer>
 <script is:inline id="catalog" type="application/json" set:html={payload}></script>
+<script is:inline id="video-data" type="application/json" set:html={videoData}></script>
 <script is:inline set:html={client}></script>
 </body>
 </html>

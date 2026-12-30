@@ -17,3 +17,19 @@ const script=Array.from(home.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/g)).f
 assert.ok(script,'missing JS');
 new Script(script[1]);
 console.log('Verified home and archive for '+rows.length+' public posts');
+
+const movies=JSON.parse(home.match(/<script[^>]*\bid="video-data"[^>]*>([\s\S]*?)<\/script>/)[1]);
+const source=JSON.parse(await read('data/videos.json'));
+assert.deepEqual(movies.map(v=>v.id),source.map(v=>v.id));
+assert.equal(new Set(movies.map(v=>v.id)).size,movies.length);
+assert.ok(movies.length>0);
+for(const video of movies){
+  assert.ok(/^[\w-]{11}$/.test(video.id)&&video.title.length);
+  if(!video.article)continue;
+  assert.ok(posts.some(p=>p.id===video.article&&p.videoIds.includes(video.id)));
+  assert.ok(archive.includes('watch?v='+video.id));
+}
+for(const post of posts){
+  for(const id of post.videoIds)assert.ok(movies.some(v=>v.id===id&&v.article===post.id));
+}
+console.log('Verified '+movies.length+' videos and '+movies.filter(v=>v.article).length+' links both ways');
