@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Shiro Kobayashi の技術検証ノート。Oracle Database、OCI、AI、ネットワークを実際に動かした記録と解説動画。">
+<title>SHIROK TECH LAB — 技術検証ノート</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--bg:#080f19;--bar:#070e18;--ink:#f5f8ff;--dim:#a4b5c8;--accent:#50f4dc;--edge:#213041;--paper:#0e1927;--tag:#152637;--hero:#061221;--blue:#54b4ff;--mono:ui-monospace,Menlo,Consolas,monospace}
+:root.light{color-scheme:light;--bg:#f5f8fb;--bar:#fff;--ink:#0a1e33;--dim:#445d73;--accent:#007366;--edge:#d2dfe5;--paper:white;--tag:#e9f1f6;--hero:#dcf4fa;--blue:#006eae}
+html{scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;color:var(--ink);background:var(--bg);font:15px/1.7 -apple-system,BlinkMacSystemFont,"Helvetica Neue","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+a,button,input{font:inherit;color:inherit;text-decoration:none}
+button{background:none;cursor:pointer;padding:0;border:0}
+a:hover,button:hover{color:var(--accent)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+[hidden]{display:none!important}
+svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle;flex:none}
+.wrap{width:min(1190px,88%);margin:auto}
+.flex,nav,.brand,.row,.filters,.meta,.taglist,.mode,.links{display:flex;align-items:center}
+.row{justify-content:space-between;gap:16px}
+header{background:var(--bar);position:sticky;top:0;z-index:4;border-bottom:1px solid var(--edge)}
+header .wrap{height:72px}
+.brand{font:bold 21px Arial,sans-serif;letter-spacing:1.1px;gap:11px}
+.brand svg{width:37px;height:39px;stroke:none}
+nav{gap:clamp(16px,3vw,42px);height:100%;font-weight:600;font-size:14px}
+nav a{height:100%;display:grid;align-items:center;position:relative;color:var(--dim)}
+nav a.on{color:var(--accent)}
+nav a.on:after{content:"";height:2px;background:currentColor;position:absolute;bottom:0;left:0;right:0}
+.actions{gap:20px}
+.actions a,.actions button{display:grid;place-items:center;width:30px;height:38px}
+#menu{display:none}
+.hero{position:relative;background:var(--hero);isolation:isolate;border-bottom:1px solid var(--edge);overflow:hidden}
+#sky{position:absolute;right:0;top:0;height:100%;width:max(75%,940px);z-index:-2;object-fit:fill}
+.hero:before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,var(--hero) 0%,var(--hero) 24%,transparent 60%),linear-gradient(transparent 88%,var(--hero));z-index:-1}
+.intro{padding:54px 0 47px}
+.kicker,.caption{font:600 12px/1.5 var(--mono);letter-spacing:2px;color:var(--accent)}
+.kicker{gap:12px}
+.kicker:before{content:"";width:32px;height:2px;background:currentColor}
+h1,h2,h3,p{margin:0}
+h1{font:900 clamp(66px,6.55vw,98px)/.93 "Helvetica Neue",Arial,sans-serif;letter-spacing:-.055em;margin:18px 0 18px}
+h1 span{display:block;color:var(--accent);background:linear-gradient(105deg,var(--accent) 4%,var(--blue) 94%);width:fit-content;background-clip:text;-webkit-text-fill-color:transparent}
+.lead{font-size:clamp(16px,1.3vw,20px);letter-spacing:.07em;font-weight:650}
+.topics{font:500 13px/1.5 var(--mono);margin-top:7px;color:var(--dim)}
+.search{display:flex;gap:8px;align-items:center;padding:6px 6px 6px 17px;border-radius:13px;background:var(--paper);border:1px solid color-mix(in srgb,var(--accent) 45%,var(--edge));width:min(100%,560px);box-shadow:0 8px 32px #0002;margin-top:26px}
+.search:focus-within{border-color:var(--accent)}
+.search input{width:100%;min-width:0;border:none;outline:none;background:none;font-size:15px}
+input::placeholder{color:var(--dim)}
+.search button{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.go{background:#57f1d9;color:#03212c!important;padding:11px 17px;border-radius:8px;font-size:14px;font-weight:750}
+.go:hover{background:#94ffed}
+.search .lens{color:var(--dim);padding:5px}
+#ask{margin-left:3px}
+.hints{color:var(--dim);gap:14px;margin-top:14px;font-size:12px;flex-wrap:wrap}
+.hints button{border-bottom:1px dotted var(--dim)}
+.block{padding:44px 0 10px}
+h2{font-size:clamp(23px,2.2vw,32px);letter-spacing:-.03em;line-height:1.35}
+h2 small{font:600 12px var(--mono);color:var(--accent);letter-spacing:1.6px;margin-left:16px;vertical-align:middle}
+.out{color:var(--dim);font-size:13px;white-space:nowrap}
+.out svg,.meta svg{width:16px;height:16px}
+.filters{gap:10px;flex-wrap:wrap;margin:22px 0}
+.filters button,.outline{border:1px solid var(--edge);border-radius:30px;padding:6px 17px;color:var(--dim);font-size:13px;font-weight:550}
+.filters button:hover,.outline:hover{color:var(--accent);border-color:var(--accent)}
+.filters [aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--bg)!important}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px}
+.card{display:flex;flex-direction:column;border:1px solid var(--edge);border-radius:14px;overflow:hidden;background:var(--paper);transition:transform .2s,border-color .2s}
+.card:hover{transform:translateY(-4px);border-color:var(--accent)}
+.art{aspect-ratio:2.05;position:relative;isolation:isolate;overflow:hidden;background:#0a2333}
+.art canvas,.art img{width:100%;height:100%;object-fit:cover;position:absolute;inset:0;z-index:-1}
+.art strong{position:absolute;bottom:12%;left:6%;color:white;line-height:1.04;letter-spacing:-.04em;font-size:clamp(25px,2.65vw,39px);text-shadow:0 2px 14px #00101d88}
+.art small{display:block;font:600 10px var(--mono);letter-spacing:2px;margin-bottom:8px;color:#e7f9ff}
+.detail{padding:18px 20px 20px;display:flex;flex-direction:column;flex:1}
+.meta,.taglist{gap:10px;color:var(--dim);font-size:12px}
+.meta{font-family:var(--mono);justify-content:space-between}
+.meta b{color:var(--accent);font-weight:500}
+h3{line-height:1.6;font-size:17px;margin:10px 0 16px;overflow-wrap:anywhere}
+.taglist{flex-wrap:wrap;margin-top:auto;gap:6px}
+.taglist span{padding:2px 8px;background:var(--tag);border-radius:5px}
+#more{display:block;margin:26px auto 0;padding:9px 30px}
+#info{color:var(--dim);margin:0 0 18px}
+.panel{padding:24px;border:1px solid var(--edge);border-radius:14px;background:var(--paper);margin-top:20px}
+.panel p{color:var(--dim)}
+#response p{white-space:pre-wrap;overflow-wrap:anywhere;margin-top:15px}
+#response a{display:block;color:var(--accent);margin-top:12px}
+#response small{display:block;font-size:14px;color:var(--dim)}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.duo h3{font-size:21px;margin:0 0 12px}
+.duo a{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--edge);padding:13px 0}
+.duo a:last-child{padding-bottom:0}
+.duo b{font:500 13px var(--mono);color:var(--accent);margin-right:12px}
+#videos .grid{margin-top:20px}
+#videos .art{aspect-ratio:16/9}
+.play{position:absolute;bottom:10px;right:10px;background:#08131dd9;border-radius:50%;width:44px;height:44px;display:grid;place-items:center;color:white}
+#videos h3{margin:14px 18px 18px;font-size:16px}
+.related{color:var(--accent);font-size:13px;margin:auto 18px 16px;padding-top:10px;border-top:1px solid var(--edge)}
+.with-video{display:flex;flex-direction:column;flex:1}
+.related:hover{text-decoration:underline}
+@media(min-width:1000px){#movies{grid-template-columns:repeat(4,minmax(0,1fr))}#movies strong{font-size:23px}}
+footer{margin-top:52px;border-top:1px solid var(--edge);padding:36px 0;font-size:13px;color:var(--dim)}
+.links{gap:18px;flex-wrap:wrap}
+#about p{margin-top:12px;color:var(--dim);max-width:760px}
+@media(max-width:1080px){
+#sky{right:-10%;width:94%}.hero:before{background:linear-gradient(90deg,var(--hero) 18%,transparent 79%),linear-gradient(transparent 85%,var(--hero))}
+.search{width:min(520px,65%)}.grid{gap:16px}.detail{padding:15px}.art strong{font-size:24px}
+}
+@media(max-width:850px){
+.wrap{width:90%}.grid{grid-template-columns:1fr 1fr}.duo{grid-template-columns:1fr;gap:0}
+#menu{display:grid}nav{display:none}nav.open{position:absolute;display:flex;flex-direction:column;height:auto;gap:0;top:100%;left:0;width:100%;background:var(--bar);box-shadow:0 15px 25px #0003}
+nav a{height:auto;padding:12px}header .wrap{height:62px}
+#sky{width:850px;right:-180px}.hero:before{background:linear-gradient(90deg,var(--hero) 8%,transparent 95%)}
+.search{width:min(480px,85%)}
+}
+@media(max-width:620px){
+.wrap{width:90%}.actions{gap:10px}.brand{font-size:18px;gap:6px}.brand svg{width:31px}
+.intro{padding:31px 0 24px}h1{font-size:clamp(44px,11.6vw,65px);margin:14px 0}
+#sky{width:146%;right:-21%;height:245px;top:3px}
+.hero:before{background:linear-gradient(90deg,var(--hero),transparent 72%),linear-gradient(transparent 135px,var(--hero) 241px)}
+.kicker{font-size:10px;letter-spacing:1px;gap:6px}.kicker:before{width:18px}.lead{margin-top:52px;font-size:15px;letter-spacing:.02em}.topics{font-size:11px}
+.search{width:100%;padding:5px;gap:3px;margin-top:20px}.search input{font-size:16px}.search input::placeholder{font-size:13px}.go{padding:10px;font-size:13px}.go svg{width:16px}
+.hints{font-size:11px;gap:9px}.block{padding-top:32px}.grid{grid-template-columns:1fr;gap:18px}
+.art strong{font-size:9vw}.detail{padding:17px}.filters{gap:7px;margin:16px 0}.filters button{padding:6px 11px;font-size:12px}
+h2 small{display:none}.out{font-size:12px}.panel{padding:18px}footer .row{flex-direction:column;align-items:start}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.card{transition:none}.card:hover{transform:none}}
+</style>
+</head>
+<body id="top">
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<linearGradient id="logo" x2="1" y2="1"><stop stop-color="#53ffce"/><stop offset="1" stop-color="#209cff"/></linearGradient>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="stars" viewBox="0 0 24 24"><path d="M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3ZM19 2v6m-3-3h6"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 1 1 10 3 9 9 0 0 0 21 14Z"/></symbol>
+</defs></svg>
+<header><div class="wrap row">
+<a class="brand" href="#top" aria-label="SHIROK ホーム"><svg viewBox="0 0 40 42"><path fill="url(#logo)" d="M20 1 37 10 30 14 20 9 10 15 36 28 20 41 2 31 9 27 20 33 25 29 2 17V11ZM38 14v10l-15-7 7-3 3 2zM2 21l14 6-6 3-8-4Z"/></svg>SHIROK</a>
+<nav id="nav" aria-label="メイン"><a class="on" href="#top">ホーム</a><a href="#articles">記事</a><a href="#series">連載</a><a href="#videos">動画</a><a href="#projects">プロジェクト</a><a href="#about">About</a></nav>
+<div class="flex actions">
+<a href="https://github.com/shirok-tech" aria-label="GitHub"><svg viewBox="0 0 24 24" style="width:23px;height:23px;fill:currentColor;stroke:none"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.21.69-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.18 1.77 1.18 1.04 1.76 2.7 1.25 3.37.96.11-.74.41-1.24.74-1.53-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.46-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.21-1.5 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.09 0 4.43-2.71 5.4-5.29 5.69.42.36.79 1.06.79 2.15v3.15c0 .3.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button id="theme" aria-label="ライトモードに切り替え"><svg><use href="#sun"/></svg></button>
+<button id="menu" aria-label="メニュー" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+</div></div></header>
+<main>
+<section class="hero">
+<canvas id="sky" width="2000" height="1000" aria-hidden="true"></canvas>
+<div class="wrap intro">
+<div class="kicker flex">ENGINEERING NOTES BY SHIRO KOBAYASHI</div>
+<h1>SHIROK<span>TECH LAB</span></h1>
+<p class="lead">実際に作って、動かして、測ってみる。</p>
+<p class="topics">Database × Cloud × AI × Performance</p>
+<form class="search" id="search" role="search">
+<button class="lens" aria-label="記事を検索" title="記事を検索（Enter）"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></svg></button>
+<input type="search" id="query" placeholder="記事を検索、またはAIに質問" aria-label="記事を検索、またはAIに質問" maxlength="500">
+<button type="button" class="go" id="ask"><svg><use href="#stars"/></svg>AIに質問</button>
+</form>
+<div class="hints flex">キーワード<button>RAG</button><button>Oracle Spatial</button><button>AIDP</button><button>Data Guard</button></div>
+</div></section>
+<div class="wrap">
+<section id="response" class="panel" hidden aria-live="polite">
+<div class="row"><h2>Ask SHIROK AI</h2><button class="outline" id="close">閉じる</button></div>
+<p id="answer"></p><div id="refs"></div>
+</section>
+<section class="block" id="articles">
+<div class="row"><h2>技術記事<small>ARTICLES</small></h2><a class="out" href="https://qiita.com/shirok">Qiitaで全記事を見る <svg><use href="#arrow"/></svg></a></div>
+<div class="filters" id="filters" aria-label="記事のカテゴリ"></div>
+<p id="info" role="status" hidden></p>
+<div class="grid" id="cards"></div>
+<button id="more" class="outline">もっと見る ↓</button>
+</section>
+<section class="block" id="series"><h2>連載を読む<small>SERIES</small></h2><div class="duo" id="seriesList"></div></section>
+<section class="block" id="videos">
+<div class="row"><h2>解説動画<small>VIDEOS</small></h2><a class="out" href="https://www.youtube.com/@shirokblog/videos">YouTubeで見る <svg><use href="#arrow"/></svg></a></div>
+<div class="grid" id="movies"></div></section>
+<section class="block" id="projects"><h2>プロジェクト<small>PROJECTS</small></h2>
+<div class="duo"><a class="panel" href="https://github.com/shirok-tech/oracle-spatial-coast-distance"><h3>Oracle Spatial <svg><use href="#arrow"/></svg></h3><p>オープンデータから道路照明灯と海岸線の距離を計算するサンプル。</p></a>
+<a class="panel" href="https://github.com/shirok-tech/home"><h3>SHIROK TECH LAB <svg><use href="#arrow"/></svg></h3><p>このサイトのソースコードを GitHub で見る。</p></a></div></section>
+<section id="about" class="block"><h2>Shiro Kobayashi<small>ABOUT</small></h2>
+<p>プログラマー、DBA、インフラエンジニアを経て、クラウドエンジニアへ。Oracle Database や OCI を中心に、SQL の実行結果やネットワークの測定値、AI が回答にたどり着くまでの過程を検証しています。</p>
+<p>ここでの発言は個人の見解であり、所属する組織の見解を反映したものではありません。</p></section>
+</div></main>
+<footer><div class="wrap row"><span>© Shiro Kobayashi</span><div class="links"><a href="https://qiita.com/shirok">Qiita</a><a href="https://www.youtube.com/@shirokblog">YouTube</a><a href="https://medium.com/@sync2you">Medium</a><a href="https://open.spotify.com/show/6oKjUDfGdNq8MAHVdExA0a">Spotify</a><a href="https://x.com/shirok_oracle">X</a><a href="#top">上へ ↑</a></div></div></footer>
+<script>
+'use strict';
+const $=s=>document.querySelector(s);
+const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n};
+const root=document.documentElement;
+function theme(light){
+ root.classList.toggle('light',light);
+ $('#theme').setAttribute('aria-label',(light?'ダーク':'ライト')+'モードに切り替え');
+ $('#theme use').setAttribute('href',light?'#moon':'#sun');
+ try{localStorage.setItem('lab-theme',light?'light':'dark')}catch{}
+ landscape(light);
+}
+$('#theme').onclick=()=>theme(!root.classList.contains('light'));
+function openMenu(v){$('#nav').classList.toggle('open',v);$('#menu').setAttribute('aria-expanded',v)}
+$('#menu').onclick=()=>openMenu(!$('#nav').classList.contains('open'));
+$('#nav').onclick=()=>openMenu(false);
+document.addEventListener('keydown',e=>{if(e.key==='Escape')openMenu(false)});
+const nav=[...document.querySelectorAll('nav a')];
+function highlight(){
+ let n=nav.filter(a=>$(a.hash).getBoundingClientRect().top<130).pop()||nav[0];
+ if(window.scrollY+innerHeight>=document.documentElement.scrollHeight-2)n=nav.at(-1);
+ nav.forEach(a=>a.classList.toggle('on',a===n))
+}
+addEventListener('scroll',highlight,{passive:true});
+// Coordinates in the illustration use a 1000 x 500 artboard.
+function paint(canvas,scale,seed){
+ const c=canvas.getContext('2d');
+ c.setTransform(scale,0,0,scale,0,0);
+ const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
+ function rect(x,y,w,h,col){c.fillStyle=col;c.fillRect(x,y,w,h)}
+ function dot(x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill()}
+ function line(pts,col,w=1,fill=false){
+   c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));
+   if(fill){c.fillStyle=col;c.fill()}else{c.strokeStyle=col;c.lineWidth=w;c.stroke()}
+ }
+ function grad(x,y,x2,y2,...cols){
+  const g=c.createLinearGradient(x,y,x2,y2);cols.forEach((s,i)=>g.addColorStop(i/(cols.length-1),s));return g
+ }
+ function glow(x,y,r,col){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,col);g.addColorStop(1,col.slice(0,7)+'00');rect(x-r,y-r,2*r,2*r,g)}
+ return {c,rand,rect,dot,line,grad,glow};
+}
+function landscape(day){
+ const {c,rand,rect,dot,line,grad,glow}=paint($('#sky'),2,3947);
+ const {sin,cos,abs,pow}=Math;
+ rect(0,0,1000,500,day?grad(0,0,0,410,'#dcf4fa','#a7e0ef','#fff8de'):grad(0,0,0,410,'#061221','#0a2643','#0c5678','#63e3e0'));
+ glow(666,255,305,day?'#ffffffbc':'#00d2f33d');
+ for(let i=0;i<600;i++)dot(rand()*1000,rand()*300,rand()*.9,day?'#ffffff99':'#b7ffff88');
+ for(let i=0;i<30;i++){
+   let x=rand()*1000,y=rand()*300;
+   line([[x-3,y],[x+3,y]],'#b8f9ff99',.7);line([[x,y-3],[x,y+3]],'#b8f9ff99',.7);
+ }
+ glow(715,166,148,'#ff885477');
+ dot(715,166,92,grad(715,74,715,241,'#fff8bb','#ffb875','#ff605f'));
+ for(let i=0;i<14;i++){let h=i*5+8;let w=Math.sqrt(92*92-h*h);rect(715-w,166+h,w*2,i*.22+.5,day?'#b1e3ef':'#174665')}
+ for(let i=0;i<40;i++){let x=rand()*980,y=140+rand()*145;rect(x,y,rand()*137,rand()*1.5,'#fffde139')}
+ // Distant ridges, then the snow channels on Fuji.
+ for(let j=0;j<3;j++){
+   let pts=[[0,390]];
+   for(let x=0;x<=1000;x+=2)pts.push([x,260+j*34+24*sin(x*.017+j)+15*sin(x*.032)+5*cos(x*.088)+rand()*3]);
+   line([...pts,[1000,390]],['#418ca9','#266a89','#155472'][j],1,true)
+ }
+ const crest=x=>145+Math.max(0,abs(x-597)-25)**.76*3.25+sin(x*.15)*1.4+cos(x*.38)*1.3;
+ let m=[];
+ for(let x=180;x<=1000;x+=1)m.push([x,crest(x)]);
+ line([...m,[1000,390],[180,390]],grad(0,145,0,361,'#155c87','#08406c','#052443'),1,true);
+ for(let i=0;i<540;i++){
+   const x=465+rand()*257,y=crest(x),side=(x-595)/66,d=rand()*rand()*106+13;
+   let pts=[[x,y],[x+rand()*4,y+2]];
+   for(let t=0;t<d;t+=3)pts.push([x+side*t*.61+sin(t/7)*3+rand()*6,y+t]);
+   line(pts,grad(0,146,0,268,'#ebffff','#7ef8ff9e','#12b8dc00'),.4+rand()*1.3,true)
+ }
+ for(let i=0;i<96;i++){
+  const t=i/97;let pts=[];
+  for(let k=-165;k<=165;k+=2){
+    let x=596+k*(.27+2.65*t),y=crest(596+k*.27)*(1-t)+t*(340-45*pow(abs(k)/166,.6))+sin(k*.09+t*3)*t*6+sin(x*.15)*t*3;
+    pts.push([x,y]);if((k+165)%6===0)dot(x,y,rand()*.8,'#93ffffaa')
+  }
+  line(pts,'#34d6ff44',.45)
+ }
+ // Network arcs between buildings.
+ for(let i=0;i<13;i++){
+  let x=rand()*710+125,y=330+rand()*56,d=rand()*260+100,h=rand()*175+60;
+  let path=t=>[x+d*t,y-h*4*t*(1-t)];
+  line(Array.from({length:91},(_,j)=>path(j/90)),'#74f9fb6e',.7);
+  let [px,py]=path(rand());glow(px,py,9,'#22f5ffbe');dot(px,py,1.7,'white')
+ }
+ for(let j=0;j<3;j++){
+  for(let x=0;x<1000;){
+   const w=5+rand()*(j+1)*10,y=354+j*22-rand()*(55+j*15)-28*cos(x/74);
+   rect(x,y,w,427-y,['#154e6c','#092f4e','#05192d'][j]);
+   rect(x,y,1,427-y,'#44aff577');
+   if(rand()<.38){rect(x+w/2,y-10,1,10,'#165171');dot(x+w/2,y-10,.8,'#ff9a70')}
+   for(let a=x+2;a<x+w-2;a+=3)for(let b=y+3;b<424;b+=4)if(rand()<.32)rect(a,b,1.55,1.55,rand()<.24?'#ffc281':'#44dcff99');
+   x+=w+rand()*2;
+  }
+ }
+ // Tokyo Tower, latticed legs, observatories and beacon.
+ const tx=828;
+ glow(tx,268,79,'#ff722c46');
+ function leg(i){return 2+i*.026+33*pow(i/214,4)}
+ for(let j=0;j<214;j+=6){
+  let a=leg(j),b=leg(j+6),y=185+j;
+  for(let side of [-1,1]){
+   line([[tx+side*a,y],[tx+side*b,y+6]],'#ff7845',2.6);
+   line([[tx+side*a,y],[tx-side*b,y+6]],'#ffad71',.9);
+  }
+  line([[tx-a,y],[tx+a,y]],'#ff9965',1)
+ }
+ for(let j=0;j<56;j++)rect(tx-1.5,129+j,3,1,j%14<7?'#fff7be':'#ff6041');
+ for(const [y,w] of [[202,14],[273,34],[281,31]]){rect(tx-w/2,y,w,7,'#ff703e');rect(tx-w/2,y,w,3,'#fff2bd')}
+ glow(tx,129,15,'#ff4c20');dot(tx,129,2,'#fff');
+ rect(0,406,1000,94,grad(0,406,0,500,'#063c54','#071626'));
+ for(let i=0;i<3400;i++){let x=rand()*1000,y=406+rand()*90;rect(x,y,rand()*14,rand()*1.6,abs(x-tx)<rand()*45?'#ff995d9a':'#23e3fb50')}
+ for(let i=0;i<34;i++){
+   let path=[],y=rand()*65;
+   for(let x=0;x<=1000;x+=5)path.push([x,409+sin(x/117+y/100)*28+y*.48]);
+   line(path,i%6?'#11ceef47':'#65ffecad',rand()*1.4)
+ }
+}
+let light=false;try{light=localStorage.getItem('lab-theme')==='light'}catch{}
+theme(light);
+// Curated local index. Titles are shortened for the cards.
+const posts=[
+ ['43c43964b5a41ef11327','2026.12.23','RAGの検索はなぜ外れる？「RAG From Scratch」全18パートをDB運用手順書の一問でたどってみた','AI / RAG','RAG,生成AI,検索','RAG','FROM SCRATCH',0],
+ ['abc040a3c1a95492dc6c','2026.12.15','SnowflakeのデータをコピーせずにOracle AI Data Platformの外部カタログからSQLで読んでみてみた','Cloud','AIDP,Snowflake,SQL','Snowflake','ORACLE AIDP ×',1],
+ ['0025a3811a6b01f4ff6e','2026.12.07','Oracle Spatial × 機械学習で道路照明灯の点検候補を予測して地図で見てみた','Database','Oracle Spatial,機械学習,GIS','Spatial','MACHINE LEARNING',2,'45j1ipxsiGs'],
+ ['02dc0a759b0fdd5e3148','2026.12.02','この設備、海から何メートル？ Oracle Spatial Studioで道路照明灯の海岸距離を可視化してみた','Database','Oracle Spatial Studio,地図,GIS','海岸距離','ORACLE SPATIAL',2,'f3aBNQdLN2o'],
+ ['1bcbbca66f02ffb718ce','2026.11.24','Oracle AI Database Private Agent Factory 26.7 を 26.10 へ Upgrade してみてみた','AI / RAG','PAF,生成AI,Oracle','PAF 26.10','AGENT FACTORY',0,'Zr4ycSDwHXE'],
+ ['c1f84fb7ebd532877171','2026.11.18','AI Computeで東京都の地域分析AIエージェントを作成してみてみた','AI / RAG','AIDP,AI Compute,AIエージェント','AI Compute','ORACLE AIDP 03',3,'IayMvx6e8Vo'],
+ ['bb1797084e149519279e','2026.11.11','国勢調査2020→2025を比較！ 機械学習で街を分類し、生成AIで説明してみてみた','AI / RAG','AIDP,K-means,生成AI','K-means','ORACLE AIDP 02',2],
+ ['399e0042896dcc4c0b4c','2026.10.21','Oracle AI Data Platform にオープンデータを取り込んで東京都62市区町村を分析してみてみた','Cloud','AIDP,オープンデータ,OCI','Tokyo','ORACLE AIDP 01',3],
+ ['74366ff412a7d749c880','2023.01.09','Oracle Cloud Infrastructure（OCI）情報まとめ','Cloud','Oracle,OCI,Multicloud','OCI','ORACLE CLOUD',0],
+ ['52ee2e3d3faa79a75df5','2022.12.24','世界中に配置した Oracle Database を Data Guard で直列に繋ぎ世界一周してみてみた','Database','Oracle,Data Guard,OCI','Data Guard','AROUND THE WORLD',3],
+ ['788b765b601b69e53ab9','2021.08.28','Oracle Cloud してみてみた Network 関連まとめ','Network','Network,OCI,Router','Network','ORACLE CLOUD',3]
+].map(([id,date,title,category,tags,label,cap,art,video])=>({id,date,title,category,tags,label,cap,art,video,url:'https://qiita.com/shirok/items/'+id}));
+function cover(p){
+ const box=el('div','art'),canvas=el('canvas'),title=el('strong','',p.label);
+ canvas.width=800;canvas.height=400;canvas.setAttribute('aria-hidden',true);
+ title.prepend(el('small','',p.cap));box.append(canvas,title);
+ const {c,rect,line,grad,glow,dot,rand}=paint(canvas,1,p.id.charCodeAt(0)*21+p.id.charCodeAt(1));
+ const {sin,cos,PI}=Math;
+ if(p.art===2){
+  rect(0,0,800,400,grad(0,100,800,100,'#06232f','#126072','#44cbb1'));
+  for(let i=0;i<114;i++){
+   const pts=[];
+   for(let y=0;y<=405;y+=4){
+    const x=317+i*6+95*cos(y/83+i/27)+34*sin(y/53-i/19)+17*sin(y/23+i/7)+5*sin(y/7+i/4);
+    pts.push([x,y])
+   }
+   if(i===15)line([...pts,[800,405],[800,0]],grad(360,300,800,0,'#1a9982','#024942','#0d7660'),1,true);
+   line(pts,i===15?'#c5fff1':i%5?'#8cffdf55':'#b6ffd799',i===15?5:1.2)
+  }
+  for(let [x,y] of [[604,170],[485,235],[659,295],[722,117],[523,93]]){
+   glow(x,y,48,'#ffb35099');dot(x,y,12,'#ff9554');dot(x,y,6,'#fff');
+   c.strokeStyle='#ffe5a9';c.beginPath();c.arc(x,y,21,0,2*PI);c.stroke()
+  }
+ }else if(p.art===1){
+  rect(0,0,800,400,grad(0,0,800,390,'#07194d','#0966aa','#1dbbf4'));
+  glow(589,174,207,'#c9fdffba');
+  for(let i=0;i<170;i++)dot(rand()*800,rand()*400,rand()*3,'#d9fbff99');
+  for(let i=0;i<6;i++){
+   c.save();c.translate(599,181);c.rotate(i*PI/3+.17);
+   for(const [w,col] of [[22,'#53dcff'],[13,'#eaffff'],[4,'#a7efff']]){
+    line([[0,0],[154,0]],col,w);
+    for(let j of [62,101])line([[j+41,-46],[j,0],[j+41,46]],col,w)
+   }
+   c.restore()
+  }
+ }else{
+  rect(0,0,800,400,grad(60,400,790,0,'#120f39',p.art?'#003a66':'#39216e','#111330'));
+  glow(580,189,230,p.art?'#39ccff80':'#a04dff99');
+  const points=[];
+  for(let i=0;i<470;i++){
+   const a=rand()*6.29,r=185*Math.sqrt(rand()),x=578+r*cos(a),y=186+r*sin(a);
+   for(let [X,Y] of points)if((X-x)**2+(Y-y)**2<1090)line([[X,Y],[x,y]],'#b3dfff61',1.4);
+   points.push([x,y]);
+  }
+  for(let [x,y] of points){
+   const r=rand()**6*5+1;glow(x,y,r*5,rand()<.5?'#43eeffbb':'#ed98ffcc');dot(x,y,r,'#c9ffff')
+  }
+  for(let j=0;j<38;j++){
+   let pts=[];for(let x=0;x<800;x+=6)pts.push([x,185+sin(x*.01+j*.026)*91+cos(x*.018)*j*1.4]);
+   line(pts,j%4?'#4edfff6b':'#f8a7ffb0',1.5)
+  }
+ }
+ rect(0,0,570,400,grad(0,350,490,80,'#030d23db','#04061a75','#02062400'));
+ return box
+}
+function link(href,cls,txt){
+ const a=el('a',cls,txt);a.href=href;a.target='_blank';a.rel='noopener noreferrer';return a
+}
+function card(p){
+ const a=link(p.url,'card'),d=el('div','detail'),m=el('div','meta'),t=el('div','taglist');
+ m.append(el('b','',p.category),el('time','',p.date+'  ↗'));
+ p.tags.split(',').forEach(tag=>t.append(el('span','',tag)));
+ d.append(m,el('h3','',p.title),t);a.append(cover(p),d);
+ if(!p.video)return a;
+ const frame=el('article','card');a.className='with-video';
+ frame.append(a,link('https://www.youtube.com/watch?v='+p.video,'related','▶　解説動画を見る'));return frame
+}
+let cat='すべて',limit=6,q='';
+const norm=s=>s.normalize('NFKC').toLowerCase();
+function render(){
+ const terms=norm(q).trim().split(/\s+/);
+ const matches=posts.filter(p=>(cat==='すべて'||cat===p.category)&&terms.every(w=>norm([p.title,p.tags,p.label,p.cap].join(' ')).includes(w)));
+ $('#cards').replaceChildren(...matches.slice(0,limit).map(card));
+ $('#more').hidden=matches.length<=limit;
+ $('#info').hidden=!q&&cat==='すべて';
+ $('#info').replaceChildren(document.createTextNode((q?'「'+q+'」 ':'')+'掲載記事 '+matches.length+' 件　'));
+ const clear=el('button','outline','条件をクリア');clear.onclick=()=>search('');$('#info').append(clear);
+ if(!matches.length)$('#info').append('　',link('https://qiita.com/search?q='+encodeURIComponent('user:shirok '+q),'out','Qiitaで探す ↗'));
+ for(const b of $('#filters').children)b.setAttribute('aria-pressed',cat===b.textContent)
+}
+for(let category of ['すべて','Database','Cloud','AI / RAG','Network']){
+ const b=el('button','',category);
+ b.onclick=()=>{cat=category;limit=6;render()};$('#filters').append(b)
+}
+$('#more').onclick=()=>{limit+=6;render()};
+function search(s){
+ $('#query').value=s;q=s.trim();cat='すべて';limit=6;dismiss();render();$('#articles').scrollIntoView()
+}
+$('#search').onsubmit=e=>{e.preventDefault();search($('#query').value)};
+$('#query').oninput=e=>{if(!e.target.value&&q){q='';render()}};
+for(const b of document.querySelectorAll('.hints button'))b.onclick=()=>search(b.textContent);
+for(const [name,items] of [['Oracle AI Data Platform',[[7,'東京都62市区町村のデータを取り込む'],[6,'K-means で街を分類する'],[5,'地域分析AIエージェントを作る']]],['Oracle Spatial',[[3,'道路照明灯と海岸線の距離を測る'],[2,'機械学習で点検候補を予測する']]]]){
+ const box=el('div','panel');box.append(el('h3','',name));
+ items.forEach(([i,title],j)=>{const a=link(posts[i].url,''),s=el('span','',title);s.prepend(el('b','','0'+(j+1)));a.append(s,'↗');box.append(a)});
+ $('#seriesList').append(box)
+}
+for(const p of posts.filter(p=>p.video)){
+ const frame=el('article','card'),a=link('https://www.youtube.com/watch?v='+p.video,''),art=cover(p),img=el('img');
+ img.alt='';img.loading='lazy';img.referrerPolicy='no-referrer';img.onerror=()=>img.remove();
+ img.src='https://i.ytimg.com/vi/'+p.video+'/hqdefault.jpg';
+ img.onload=()=>{if(img.naturalWidth<200)img.remove();else art.querySelector('strong').hidden=true};
+ art.append(img,el('span','play','▶'));a.append(art,el('h3','',p.title));frame.append(a,link(p.url,'related','元の記事を読む ↗'));$('#movies').append(frame)
+}
+render();highlight();
+const ASK_ENDPOINT = "https://ma27s6tvglwhdaarmn6wp3zu6i.apigateway.us-chicago-1.oci.customer-oci.com/rag/ask";
+let pending;
+function dismiss(){pending?.abort();$('#response').hidden=true}
+$('#close').onclick=()=>{dismiss();$('#query').focus()};
+$('#ask').onclick=async()=>{
+ const question=$('#query').value.trim();
+ if(!question){$('#query').focus();$('#query').placeholder='例：RAGの検索はなぜ外れる？';return}
+ pending?.abort();
+ const request=pending=new AbortController(),timer=setTimeout(()=>request.abort(),30000);
+ const result=$('#response'),answer=$('#answer'),refs=$('#refs');
+ result.hidden=false;refs.replaceChildren();answer.textContent='「'+question+'」を記事から調べています…';result.scrollIntoView();
+ try{
+  const res=await fetch(ASK_ENDPOINT,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question,top:5}),signal:request.signal});
+  if(!res.ok)throw Error();
+  const data=await res.json();
+  if(request!==pending)return;
+  if(typeof data.answer!=='string'||!data.answer.trim())throw Error();
+  const seen=new Set();
+  for(const src of [...(data.citations||[]),...(data.matches||[])]){
+   let url;try{url=new URL(src.url)}catch{continue}
+   if(url.protocol!=='https:'||seen.has(url.href))continue;
+   seen.add(url.href);
+   const a=link(url.href,'',String(src.title||url.hostname)+' ↗');
+   if(src.snippet)a.append(el('small','',String(src.snippet).slice(0,220)));
+   refs.append(a)
+  }
+  answer.textContent=seen.size?question+'\n\n'+data.answer+'\n\n参考記事':'出典を確認できませんでした。キーワードで記事を検索してください。'
+ }catch{
+  if(request!==pending)return;
+  answer.textContent='AIに接続できませんでした。記事のキーワード検索は引き続き利用できます。';
+  const b=el('button','outline','同じ言葉で記事を検索');b.onclick=()=>search(question);refs.replaceChildren(b)
+ }finally{clearTimeout(timer)}
+};
+</script>
+</body>
+</html>
