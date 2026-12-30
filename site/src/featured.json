@@ -1,0 +1,61 @@
+{
+  "43c43964b5a41ef11327": {
+    "label": "RAG",
+    "cap": "FROM SCRATCH",
+    "art": 0
+  },
+  "abc040a3c1a95492dc6c": {
+    "label": "Snowflake",
+    "cap": "ORACLE AIDP ×",
+    "art": 1
+  },
+  "0025a3811a6b01f4ff6e": {
+    "label": "Spatial",
+    "cap": "MACHINE LEARNING",
+    "art": 2,
+    "video": "45j1ipxsiGs"
+  },
+  "02dc0a759b0fdd5e3148": {
+    "label": "海岸距離",
+    "cap": "ORACLE SPATIAL",
+    "art": 2,
+    "video": "f3aBNQdLN2o"
+  },
+  "1bcbbca66f02ffb718ce": {
+    "label": "PAF 26.10",
+    "cap": "AGENT FACTORY",
+    "art": 0,
+    "video": "Zr4ycSDwHXE"
+  },
+  "c1f84fb7ebd532877171": {
+    "label": "AI Compute",
+    "cap": "ORACLE AIDP 03",
+    "art": 3,
+    "video": "IayMvx6e8Vo"
+  },
+  "bb1797084e149519279e": {
+    "label": "K-means",
+    "cap": "ORACLE AIDP 02",
+    "art": 2
+  },
+  "399e0042896dcc4c0b4c": {
+    "label": "Tokyo",
+    "cap": "ORACLE AIDP 01",
+    "art": 3
+  },
+  "74366ff412a7d749c880": {
+    "label": "OCI",
+    "cap": "ORACLE CLOUD",
+    "art": 0
+  },
+  "52ee2e3d3faa79a75df5": {
+    "label": "Data Guard",
+    "cap": "AROUND THE WORLD",
+    "art": 3
+  },
+  "788b765b601b69e53ab9": {
+    "label": "Network",
+    "cap": "ORACLE CLOUD",
+    "art": 3
+  }
+}

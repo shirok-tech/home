@@ -1,0 +1,74 @@
+name: Build SHIROK Tech Lab
+on:
+  push:
+    branches: [redesign-v2]
+    paths:
+      - 'site/**'
+      - 'preview/index.html'
+      - '.github/workflows/tech-lab.yml'
+  workflow_dispatch:
+  schedule:
+    - cron: '17 0,6,12,18 * * *'
+permissions:
+  contents: read
+concurrency:
+  group: tech-lab-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    defaults:
+      run:
+        working-directory: site
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm test
+      - name: Sync and verify all public Qiita articles
+        run: npm run sync
+      - name: Install Astro
+        run: |
+          if test -f package-lock.json; then npm ci; else npm install; fi
+      - name: Build and validate the static website
+        run: npm run build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: shirok-tech-lab
+          path: site/dist/
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v4
+        if: github.ref == 'refs/heads/redesign-v2'
+        with:
+          name: validated-inputs
+          path: |
+            site/data/qiita.json
+            site/package-lock.json
+          if-no-files-found: error
+          retention-days: 3
+  snapshot:
+    if: github.ref == 'refs/heads/redesign-v2' && github.event_name == 'push'
+    needs: build
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: validated-inputs
+          path: site/
+      - name: Save the verified snapshot and dependency lock on the development branch
+        run: |
+          git add -- site/data/qiita.json site/package-lock.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git commit -m 'Refresh verified Qiita catalog and npm lock'
+          git push origin HEAD:refs/heads/redesign-v2

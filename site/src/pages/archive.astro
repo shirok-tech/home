@@ -1,0 +1,31 @@
+---
+import { posts } from '../catalog.mjs';
+import css from '../styles.css?raw';
+const years = [...new Set(posts.map(p=>p.date.slice(0,4)))];
+---
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>年代別の記事一覧 | SHIROK TECH LAB</title>
+<style is:global set:html={css}></style>
+</head>
+<body>
+<main class="wrap archive" id="top">
+<a class="caption" href="../index.html">← SHIROK TECH LAB</a>
+<h2>年代別の記事一覧</h2>
+<p>Qiita 公開記事 {posts.length} 件</p>
+<div class="years">{years.map(year=><a href={'#y'+year}>{year}</a>)}</div>
+{years.map(year=>(
+ <section id={'y'+year}>
+ <h2>{year}年</h2>
+ {posts.filter(p=>p.date.startsWith(year)).map(p=>(
+ <article><time>{p.date}</time><a href={p.url} target="_blank" rel="noopener noreferrer">{p.title} ↗</a></article>
+ ))}
+ <a href="#top" class="out">年代を選ぶ ↑</a>
+ </section>
+))}
+</main>
+</body>
+</html>

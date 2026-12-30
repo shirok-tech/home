@@ -1,0 +1,35 @@
+<section class="hero">
+<div id="lab-art"><img id="scene" src="./art/scene.webp" alt="SQLの実行計画を見比べるずんだもん"></div>
+<div class="wrap intro">
+<div class="kicker flex">ENGINEERING NOTES BY SHIRO KOBAYASHI</div>
+<h1>SHIROK<span>TECH LAB</span></h1>
+<p class="lead">実際に作って、動かして、測ってみる。</p>
+<p class="topics">Database × Cloud × AI × Performance</p>
+<form class="search" id="search" role="search">
+<button class="lens" aria-label="記事を検索" title="記事を検索（Enter）"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 6 6"/></svg></button>
+<input type="search" id="query" placeholder="タイトル・タグで検索、またはAIに質問" aria-label="記事を検索、またはAIに質問" maxlength="500">
+<button type="button" class="go" id="ask"><svg><use href="#stars"/></svg>AIに質問</button>
+</form>
+<div class="hints flex">キーワード<button>RAG</button><button>Oracle Spatial</button><button>AIDP</button><button>Data Guard</button></div>
+</div>
+<div class="seasons" role="group" aria-label="タイトル絵のプレビュー">
+<button type="button" id="month-prev" aria-label="前の月"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<select id="month" aria-label="月替わりのタイトル絵">
+<option id="current-month" value="auto" selected>今月（自動）</option>
+<option value="1">1月・初日の出</option>
+<option value="2">2月・雪とココア</option>
+<option value="3">3月・ミモザと基板</option>
+<option value="4">4月・桜</option>
+<option value="5">5月・こいのぼり</option>
+<option value="6">6月・雨と紫陽花</option>
+<option value="7">7月・七夕</option>
+<option value="8">8月・夏祭り</option>
+<option value="9">9月・お月見</option>
+<option value="10">10月・ハロウィン</option>
+<option value="11">11月・紅葉</option>
+<option value="12">12月・クリスマス</option>
+<option value="0">通常版・SQL検証</option>
+</select>
+<button type="button" id="month-next" aria-label="次の月"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+</section>

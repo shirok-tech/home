@@ -1,0 +1,67 @@
+---
+import Hero from '../components/Hero.astro';
+import Series from '../components/Series.astro';
+import { posts } from '../catalog.mjs';
+import css from '../styles.css?raw';
+import client from '../client.js?raw';
+const payload = JSON.stringify(posts).replaceAll('<', '\\u003c');
+---
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="description" content="Shiro Kobayashi の技術検証ノート。Oracle Database、OCI、AI、ネットワークを実際に動かした記録と解説動画。">
+<title>SHIROK TECH LAB — 技術検証ノート</title>
+<style is:global set:html={css}></style>
+</head>
+<body id="top">
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<linearGradient id="logo" x2="1" y2="1"><stop stop-color="#53ffce"/><stop offset="1" stop-color="#209cff"/></linearGradient>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+<symbol id="stars" viewBox="0 0 24 24"><path d="M10 3Q11 12 19 13Q11 14 10 22Q9 14 1 13Q9 12 10 3ZM19 2v6m-3-3h6"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M21 14A9 9 0 1 1 10 3 9 9 0 0 0 21 14Z"/></symbol>
+</defs></svg>
+<header><div class="wrap row">
+<a class="brand" href="#top" aria-label="SHIROK ホーム"><svg viewBox="0 0 40 42"><path fill="url(#logo)" d="M20 1 37 10 30 14 20 9 10 15 36 28 20 41 2 31 9 27 20 33 25 29 2 17V11ZM38 14v10l-15-7 7-3 3 2zM2 21l14 6-6 3-8-4Z"/></svg>SHIROK</a>
+<nav id="nav" aria-label="メイン"><a class="on" href="#top">ホーム</a><a href="#articles">記事</a><a href="#series">連載</a><a href="#videos">動画</a><a href="#projects">プロジェクト</a><a href="#about">About</a></nav>
+<div class="flex actions">
+<a href="https://github.com/shirok-tech" aria-label="GitHub"><svg viewBox="0 0 24 24" style="width:23px;height:23px;fill:currentColor;stroke:none"><path d="M12 .7a11.5 11.5 0 0 0-3.64 22.41c.58.11.79-.25.79-.55v-2.14c-3.21.69-3.89-1.36-3.89-1.36-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.18 1.77 1.18 1.04 1.76 2.7 1.25 3.37.96.11-.74.41-1.24.74-1.53-2.56-.29-5.26-1.28-5.26-5.7 0-1.26.46-2.29 1.19-3.09-.12-.29-.52-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.78 0c2.21-1.5 3.17-1.18 3.17-1.18.63 1.58.23 2.75.11 3.04.74.8 1.19 1.83 1.19 3.09 0 4.43-2.71 5.4-5.29 5.69.42.36.79 1.06.79 2.15v3.15c0 .3.21.67.8.55A11.5 11.5 0 0 0 12 .7Z"/></svg></a>
+<button id="theme" aria-label="ライトモードに切り替え"><svg><use href="#sun"/></svg></button>
+<button id="menu" aria-label="メニュー" aria-expanded="false" aria-controls="nav"><svg viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></svg></button>
+</div></div></header>
+<main>
+<Hero />
+<div class="wrap">
+<section id="response" class="panel" hidden aria-live="polite">
+<div class="row"><h2>Ask SHIROK AI</h2><button class="outline" id="close">閉じる</button></div>
+<p id="answer"></p><div id="refs"></div>
+</section>
+<section class="block" id="articles">
+<div class="row"><h2>技術記事<small>ARTICLES</small></h2><a class="out" href="https://qiita.com/shirok">Qiitaで全記事を見る <svg><use href="#arrow"/></svg></a></div>
+<p class="catalog-note">Qiita 公開記事 {posts.length} 件　<a href="./archive/index.html">年代別の一覧 →</a></p>
+<div class="filters" id="filters" aria-label="記事のカテゴリ"></div>
+<p id="info" role="status" hidden></p>
+<div class="grid" id="cards">
+{posts.slice(0,6).map(post=><a class="panel" href={post.url}><time>{post.date}</time><h3>{post.title}</h3></a>)}
+</div>
+<button id="more" class="outline">もっと見る ↓</button>
+</section>
+<Series posts={posts} />
+<section class="block" id="videos">
+<div class="row"><h2>解説動画<small>VIDEOS</small></h2><a class="out" href="https://www.youtube.com/@shirokblog/videos">YouTubeで見る <svg><use href="#arrow"/></svg></a></div>
+<div class="grid" id="movies"></div></section>
+<section class="block" id="projects"><h2>プロジェクト<small>PROJECTS</small></h2>
+<div class="duo"><a class="panel" href="https://github.com/shirok-tech/oracle-spatial-coast-distance"><h3>Oracle Spatial <svg><use href="#arrow"/></svg></h3><p>オープンデータから道路照明灯と海岸線の距離を計算するサンプル。</p></a>
+<a class="panel" href="https://github.com/shirok-tech/home"><h3>SHIROK TECH LAB <svg><use href="#arrow"/></svg></h3><p>このサイトのソースコードを GitHub で見る。</p></a></div></section>
+<section id="about" class="block"><h2>Shiro Kobayashi<small>ABOUT</small></h2>
+<p>プログラマー、DBA、インフラエンジニアを経て、クラウドエンジニアへ。Oracle Database や OCI を中心に、SQL の実行結果やネットワークの測定値、AI が回答にたどり着くまでの過程を検証しています。</p>
+<p>ここでの発言は個人の見解であり、所属する組織の見解を反映したものではありません。</p></section>
+</div></main>
+<footer><div class="wrap row"><span>© Shiro Kobayashi</span><div class="links"><a href="https://qiita.com/shirok">Qiita</a><a href="https://www.youtube.com/@shirokblog">YouTube</a><a href="https://medium.com/@sync2you">Medium</a><a href="https://open.spotify.com/show/6oKjUDfGdNq8MAHVdExA0a">Spotify</a><a href="https://x.com/shirok_oracle">X</a><a href="#top">上へ ↑</a></div></div></footer>
+<script is:inline id="catalog" type="application/json" set:html={payload}></script>
+<script is:inline set:html={client}></script>
+</body>
+</html>

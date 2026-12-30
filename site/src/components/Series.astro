@@ -1,0 +1,29 @@
+---
+const { posts } = Astro.props;
+const links = new Map(posts.map(p => [p.id, p.url]));
+const series = [
+  ['Oracle AI Data Platform', [
+    ['399e0042896dcc4c0b4c', '東京都62市区町村のデータを取り込む'],
+    ['bb1797084e149519279e', 'K-means で街を分類する'],
+    ['c1f84fb7ebd532877171', '地域分析AIエージェントを作る']
+  ]],
+  ['Oracle Spatial', [
+    ['02dc0a759b0fdd5e3148', '道路照明灯と海岸線の距離を測る'],
+    ['0025a3811a6b01f4ff6e', '機械学習で点検候補を予測する']
+  ]]
+];
+---
+<section class="block" id="series">
+ <h2>連載を読む<small>SERIES</small></h2>
+ <div class="duo" id="seriesList">
+ {series.map(([name,items])=> items.some(([id])=>links.has(id)) && (
+   <div class="panel"><h3>{name}</h3>
+   {items.map(([id,title],i)=> links.has(id) && (
+     <a href={links.get(id)} target="_blank" rel="noopener noreferrer">
+       <span><b>{String(i+1).padStart(2,'0')}</b>{title}</span>↗
+     </a>
+   ))}
+   </div>
+ ))}
+ </div>
+</section>
