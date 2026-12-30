@@ -36,11 +36,19 @@ jobs:
           npm ci
       - name: Build and validate the static website
         run: npm run build
-      - name: Smoke-test desktop and mobile in Chromium
+      - name: Prepare browser tests
+        timeout-minutes: 3
         run: |
-          npm install --prefix "$RUNNER_TEMP/lab-check" --ignore-scripts --no-audit --no-fund playwright@1.66.1
-          "$RUNNER_TEMP/lab-check/node_modules/.bin/playwright" install --with-deps chromium --only-shell
-          NODE_PATH="$RUNNER_TEMP/lab-check/node_modules" node test/browser.cjs
+          npm install --prefix "$RUNNER_TEMP/lab-check" --ignore-scripts --no-audit --no-fund --fetch-retries=1 playwright@1.66.1
+          if command -v google-chrome >/dev/null; then
+            google-chrome --version
+            echo "LAB_CHROME=$(command -v google-chrome)" >> "$GITHUB_ENV"
+          else
+            "$RUNNER_TEMP/lab-check/node_modules/.bin/playwright" install chromium --only-shell
+          fi
+      - name: Test the desktop and mobile layouts
+        timeout-minutes: 2
+        run: NODE_PATH="$RUNNER_TEMP/lab-check/node_modules" node test/browser.cjs
       - uses: actions/upload-artifact@v4
         with:
           name: shirok-tech-lab

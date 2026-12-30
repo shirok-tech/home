@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
 const rows = require('../data/qiita.json');
 
 async function run() {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({executablePath:process.env.LAB_CHROME || undefined});
   const server = http.createServer(async (req,res)=>{
     const path=req.url==='/'?'/index.html':req.url;
     if(!/^\/(?:(?:archive\/)?index\.html|art\/(?:scene|season-[123])\.webp)$/.test(path)){
@@ -23,12 +23,13 @@ async function run() {
     const origin='http://127.0.0.1:'+server.address().port;
     for(const [width,height] of [[1440,900],[390,844]]){
       const page=await browser.newPage({viewport:{width,height},timezoneId:'America/Los_Angeles',reducedMotion:'reduce'});
+      console.log('Checking '+width+'px');
       const errors=[];
       page.on('pageerror',e=>errors.push(e.message));
       await page.route('**/*',route=>route.request().url().startsWith(origin+'/')?route.continue():route.abort());
       page.setDefaultTimeout(9000);
       await page.clock.setFixedTime(new Date('2026-12-31T15:01:00Z'));
-      await page.goto(origin);
+      await page.goto(origin,{waitUntil:'domcontentloaded'});
       const fit=async()=>assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),'horizontal overflow at '+width);
       await fit();
       assert.equal(await page.locator('#cards > *').count(),Math.min(6,rows.length));
@@ -39,7 +40,10 @@ async function run() {
       assert.equal(await page.inputValue('#month'),'1');
       for(const m of ['0','1','4','5','8','9','12','auto']){
         await page.selectOption('#month',m);
-        await page.locator('#scene').evaluate(img=>img.decode());
+        await page.waitForFunction(()=>{
+          const img=document.getElementById('scene');
+          return img.complete && img.naturalWidth>0;
+        });
         assert.ok((await page.locator('#lab-art').boundingBox()).width>100);
       }
       await page.click('#theme');
