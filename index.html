@@ -12,7 +12,7 @@
   <meta property="og:description" content="Qiita記事とYouTube動画をまとめた技術ポータル。" />
   <meta property="og:type" content="website" />
 
-  <link rel="stylesheet" href="/styles.css?v=20260309b" />
+  <link rel="stylesheet" href="/styles.css?v=20270101p62" />
 </head>
 <body>
   <header class="container header">
@@ -37,6 +37,7 @@
     </div>
 
     <nav class="nav">
+      <a href="#library">記事検索</a>
       <a href="#posts">Qiita</a>
       <a href="#videos">YouTube</a>
       <a href="#about">About</a>
@@ -95,32 +96,33 @@
       </aside>
     </section>
 
+    <section id="library" class="section library">
+      <div class="section-head">
+        <h2>記事と関連動画を探す</h2>
+        <span class="muted small">Qiita 53記事 · YouTube 54本</span>
+      </div>
+      <div class="tools">
+        <input id="ragQuery" class="input" type="search" maxlength="1600" aria-label="記事の本文を検索" placeholder="例　Select AI入門" />
+        <button id="ragBtn" class="btn" type="button">記事を検索</button>
+      </div>
+      <div id="ragStatus" class="muted small" role="status"></div>
+      <div id="ragResults" class="grid sources"></div>
+
+      <div class="tools">
+        <input id="askQuery" class="input" type="search" maxlength="1600" aria-label="記事をもとにAIに質問" placeholder="例　AIDPからSnowflakeに接続するには？" />
+        <button id="askBtn" class="btn ghost" type="button">AIに質問</button>
+      </div>
+      <div id="askStatus" class="muted small" role="status"></div>
+      <div id="askAnswer" class="card" aria-live="polite"></div>
+    </section>
+
     <section id="posts" class="section">
       <div class="section-head">
         <h2>最新Qiita記事</h2>
         <div class="tools">
-          <input id="post-filter" class="input" type="search" placeholder="記事検索（タイトル/タグ）" />
+          <input id="post-filter" class="input" type="search" placeholder="最新記事を絞り込み（タイトル・タグ）" />
           <a class="link" href="https://qiita.com/shirok" target="_blank" rel="noopener">一覧へ →</a>
         </div>
-      </div>
-
-      <!-- RAG Search -->
-      <div class="tools" style="margin-top:10px;">
-        <input id="ragQuery" class="input" type="search" placeholder="RAG検索（例: Oracle AI Database 26ai の特徴）" />
-        <button id="ragBtn" class="btn" type="button">RAG Search</button>
-      </div>
-      <div id="ragStatus" class="muted small" style="margin-top:6px;"></div>
-      <div id="ragResults" class="grid" style="margin-top:10px;"></div>
-
-      <!-- Ask AI -->
-      <div class="tools" style="margin-top:14px;">
-        <input id="askQuery" class="input" type="search" placeholder="AIに質問（例: Oracle AI Database 26ai の特徴は？）" />
-        <button id="askBtn" class="btn" type="button">Ask AI</button>
-      </div>
-      <div id="askStatus" class="muted small" style="margin-top:6px;"></div>
-
-      <div id="askAnswer" class="card" style="margin-top:10px; padding:18px;">
-        <div class="muted small">ここにAI回答が表示されます。</div>
       </div>
 
       <div class="category-bar">
@@ -187,6 +189,6 @@
     </footer>
   </main>
 
-  <script src="/app.js?v=20260309b" defer></script>
+  <script src="/app.js?v=20270101p62" defer></script>
 </body>
 </html>

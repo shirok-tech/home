@@ -187,161 +187,126 @@ function escapeHtml(s) {
     .replaceAll("'", "&#039;");
 }
 
-async function ragSearch() {
-  const qEl = $("#ragQuery");
-  const statusEl = $("#ragStatus");
-  const out = $("#ragResults");
-
-  if (!qEl || !statusEl || !out) return;
-
-  const q = (qEl.value || "").trim();
-  if (!q) return;
-
-  statusEl.textContent = "Searching...";
-  out.innerHTML = "";
-
-  try {
-    const res = await fetch(RAG_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ q, top: 8 })
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      statusEl.textContent = `Error: HTTP ${res.status}`;
-      out.innerHTML = `<div class="card muted">RAG検索に失敗しました：${escapeHtml(JSON.stringify(data))}</div>`;
-      return;
-    }
-
-    const results = data.results || [];
-    statusEl.textContent = `Hits: ${results.length}`;
-
-    results.forEach((r, i) => {
-      const el = document.createElement("article");
-      el.className = "post";
-      el.innerHTML = `
-        <a href="${r.url}" target="_blank" rel="noopener">
-          <h3>${escapeHtml(r.title || "(no title)")}</h3>
-          <div class="meta">
-            <span>📌 関連度 ${escapeHtml(String(r.dist))}</span>
-            <span>#${i + 1}</span>
-          </div>
-          <div class="muted small" style="margin-top:6px; line-height:1.7;">${escapeHtml(r.snippet || "")}</div>
-        </a>
-      `;
-      out.appendChild(el);
-    });
-  } catch (e) {
-    console.error(e);
-    statusEl.textContent = "Network error";
-    out.innerHTML = `<div class="card muted">Network error: ${escapeHtml(String(e))}</div>`;
-  }
+function element(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
 }
 
-async function askAi() {
-  const qEl = document.getElementById("askQuery");
-  const statusEl = document.getElementById("askStatus");
-  const out = document.getElementById("askAnswer");
-
-  if (!qEl || !statusEl || !out) return;
-
-  const question = (qEl.value || "").trim();
-  if (!question) return;
-
-  statusEl.textContent = "Thinking...";
-  out.innerHTML = `
-    <div style="display:flex; align-items:center; gap:10px;">
-      <div style="width:12px; height:12px; border-radius:999px; background:var(--accent); box-shadow:0 0 12px var(--accent);"></div>
-      <div class="muted small">AIが回答を生成しています…</div>
-    </div>
-  `;
-
-  try {
-    const res = await fetch(ASK_ENDPOINT, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, top: 5 })
-    });
-
-    const data = await res.json();
-
-    if (!res.ok) {
-      statusEl.textContent = `Error: HTTP ${res.status}`;
-      out.innerHTML = `
-        <div style="font-weight:700; margin-bottom:8px; color:#ffb4b4;">エラー</div>
-        <pre style="white-space:pre-wrap; line-height:1.6;">${escapeHtml(JSON.stringify(data, null, 2))}</pre>
-      `;
-      return;
-    }
-
-    const answer = escapeHtml(data.answer || "");
-    const citations = data.citations || [];
-    const matches = data.matches || [];
-
-    const citesHtml = citations.length
-      ? citations.map((c, i) => `
-          <li style="margin:6px 0;">
-            <a href="${c.url}" target="_blank" rel="noopener" style="text-decoration:none;">
-              ${escapeHtml(c.title || `参考元 ${i + 1}`)}
-            </a>
-          </li>
-        `).join("")
-      : `<li class="muted small">参考元なし</li>`;
-
-    const matchesHtml = matches.length
-      ? matches.map((m, i) => `
-          <div style="padding:10px 12px; border:1px solid rgba(255,255,255,.08); border-radius:12px; margin-top:8px;">
-            <div style="font-weight:700; margin-bottom:4px;">${i + 1}. ${escapeHtml(m.title || "(no title)")}</div>
-            <div class="muted small" style="margin-bottom:6px;">dist: ${escapeHtml(String(m.dist))}</div>
-            <div style="font-size:13px; line-height:1.7;">${escapeHtml(m.snippet || "")}</div>
-            <div style="margin-top:8px;">
-              <a href="${m.url}" target="_blank" rel="noopener">元コンテンツを開く</a>
-            </div>
-          </div>
-        `).join("")
-      : `<div class="muted small">根拠チャンクなし</div>`;
-
-    out.innerHTML = `
-      <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; flex-wrap:wrap;">
-        <div>
-          <div style="font-weight:800; font-size:18px;">AI回答</div>
-          <div class="muted small">質問: ${escapeHtml(question)}</div>
-        </div>
-        <span class="chip">Ask AI</span>
-      </div>
-
-      <div style="padding:14px 16px; border:1px solid rgba(255,255,255,.08); border-radius:14px; background:rgba(255,255,255,.02);">
-        <div style="white-space:pre-wrap; line-height:1.9; font-size:15px;">${answer}</div>
-      </div>
-
-      <div style="margin-top:16px;">
-        <div style="font-weight:700; margin-bottom:8px;">参考元</div>
-        <ul style="margin:0; padding-left:18px; line-height:1.8;">
-          ${citesHtml}
-        </ul>
-      </div>
-
-      <details style="margin-top:16px;">
-        <summary style="cursor:pointer; font-weight:700;">検索根拠を表示</summary>
-        <div style="margin-top:10px;">
-          ${matchesHtml}
-        </div>
-      </details>
-    `;
-
-    statusEl.textContent = "Done";
-  } catch (e) {
-    console.error(e);
-    statusEl.textContent = "Network error";
-    out.innerHTML = `
-      <div style="font-weight:700; margin-bottom:8px; color:#ffb4b4;">ネットワークエラー</div>
-      <pre style="white-space:pre-wrap; line-height:1.6;">${escapeHtml(String(e))}</pre>
-    `;
-  }
+function sourceLink(url, text, className) {
+  const link = element("a", className, text);
+  link.href = url;
+  link.target = "_blank";
+  link.rel = "noopener noreferrer";
+  return link;
 }
 
+const articleURL = /^https:\/\/qiita\.com\/shirok\/items\/[a-f0-9]{20}$/;
+const videoURL = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/;
+
+function renderSources(container, matches, isAnswer) {
+  const groups = new Map();
+  matches.forEach((hit, index) => {
+    if (!articleURL.test(hit.url) && !videoURL.test(hit.url)) return;
+    if (!groups.has(hit.url)) groups.set(hit.url, []);
+    groups.get(hit.url).push({ hit, number: "[" + (index + 1) + "]" });
+  });
+  for (const [url, group] of groups) {
+    const { hit } = group[0];
+    const card = element("article", "post source");
+    const title = sourceLink(url, "", "source-title");
+    const refs = isAnswer ? group.map(r => r.number).join(" ") + "  " : "";
+    title.append(element("span", "source-label", refs + (articleURL.test(url) ? "Qiita 記事 ↗" : "YouTube ↗")));
+    title.append(element("h3", "", hit.title));
+    card.append(title);
+    if (!isAnswer) {
+      const excerpt = String(hit.snippet || "").replace(/\s+/g, " ").trim();
+      const prefix = hit.kind === "youtube" ? "動画字幕より　" : "";
+      card.append(element("div", "muted small excerpt", prefix + excerpt.slice(0, 140) + (excerpt.length > 140 ? "…" : "")));
+    }
+    for (const video of hit.videos || []) {
+      if (videoURL.test(video.url)) {
+        card.append(sourceLink(video.url, "▶ 関連動画　" + video.title, "source-video"));
+      }
+    }
+    if (isAnswer) {
+      const details = element("details", "source-details");
+      details.append(element("summary", "", "回答の根拠を表示"));
+      for (const { hit: part, number } of group) {
+        const label = part.kind === "youtube" ? " 動画字幕　" : " 記事本文　";
+        details.append(element("p", "muted small", number + label + part.snippet));
+      }
+      card.append(details);
+    }
+    container.append(card);
+  }
+  return groups.size;
+}
+
+async function queryLibrary(mode) {
+  const isAnswer = mode === "ask";
+  const input = $("#" + mode + "Query");
+  const button = $("#" + mode + "Btn");
+  const status = $("#" + mode + "Status");
+  const out = isAnswer ? $("#askAnswer") : $("#ragResults");
+  if (button.disabled) return;
+  const text = input.value.trim();
+  out.replaceChildren();
+  if (!text) {
+    status.textContent = isAnswer ? "質問を入力してください。" : "検索語を入力してください。";
+    input.focus();
+    return;
+  }
+  button.disabled = true;
+  input.readOnly = true;
+  status.textContent = isAnswer ? "記事を調べて回答を作成しています…" : "記事を検索しています…";
+  const waiting = setTimeout(() => {
+    status.textContent = "処理中です。初回は1分ほどかかることがあります。";
+  }, 12000);
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 120000);
+  try {
+    const response = await fetch(isAnswer ? ASK_ENDPOINT : RAG_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(isAnswer ? { question: text, top: 5 } : { q: text, top: 8 }),
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error("Request failed");
+    const data = await response.json();
+    if (isAnswer) {
+      if (!data.answer || !Array.isArray(data.matches)) throw new Error("Invalid answer");
+      out.append(element("strong", "", "AI回答"), element("p", "answer-text", data.answer));
+      if (data.matches.length) {
+        out.append(element("strong", "", "参考記事と関連動画"));
+        const sources = element("div", "grid sources");
+        renderSources(sources, data.matches, true);
+        out.append(sources);
+      }
+      status.textContent = "";
+    } else {
+      // Prefer a direct title match for short product names, keeping relevance order within each group.
+      if (text.length <= 30) {
+        const key = text.normalize("NFKC").toLowerCase();
+        const titleMatch = item => item.title.normalize("NFKC").toLowerCase().includes(key);
+        data.results.sort((a, b) => Number(titleMatch(b)) - Number(titleMatch(a)));
+      }
+      const count = renderSources(out, data.results, false);
+      status.textContent = count ? "関連記事 " + count + " 件" : "該当する記事が見つかりませんでした。別の言葉でお試しください。";
+    }
+  } catch {
+    out.replaceChildren();
+    status.textContent = isAnswer
+      ? "AIの回答を取得できませんでした。時間をおいて再度お試しいただくか、記事検索をご利用ください。"
+      : "検索結果を取得できませんでした。時間をおいてもう一度お試しください。";
+  } finally {
+    clearTimeout(waiting);
+    clearTimeout(timer);
+    button.disabled = false;
+    input.readOnly = false;
+  }
+}
 
 (async function main() {
   const yearEl = $("#year");
@@ -350,21 +315,10 @@ async function askAi() {
   setYouTubeEmbed();
   initFilters();
 
-  const ragBtnEl = $("#ragBtn");
-  const ragQueryEl = $("#ragQuery");
-  if (ragBtnEl) ragBtnEl.addEventListener("click", ragSearch);
-  if (ragQueryEl) {
-    ragQueryEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") ragSearch();
-    });
-  }
-
-  const askBtnEl = $("#askBtn");
-  const askQueryEl = $("#askQuery");
-  if (askBtnEl) askBtnEl.addEventListener("click", askAi);
-  if (askQueryEl) {
-    askQueryEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") askAi();
+  for (const mode of ["rag", "ask"]) {
+    $("#" + mode + "Btn").addEventListener("click", () => queryLibrary(mode));
+    $("#" + mode + "Query").addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) queryLibrary(mode);
     });
   }
 

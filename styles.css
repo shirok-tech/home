@@ -264,3 +264,29 @@ h1{font-size:18px;margin:0}
   .btn,.post,.cat,.nav a{transition:none}
   .post{animation:none}
 }
+
+/* Article search and AI references */
+.library{margin-bottom:32px;scroll-margin-top:90px}
+.library .section-head{flex-wrap:wrap;gap:6px}
+.library .tools{margin-top:14px}
+.library .input{flex:1;min-width:0;width:auto}
+.library .btn{min-width:108px;justify-content:center;cursor:pointer}
+.library .btn:disabled{opacity:.65;cursor:wait}
+.library [role=status]:not(:empty){margin-top:8px}
+.sources:not(:empty),#askAnswer:not(:empty){margin-top:12px}
+#askAnswer:empty{display:none}
+#askAnswer,.source{overflow-wrap:anywhere}
+.answer-text,.source-details p{white-space:pre-wrap;line-height:1.85}
+.source{display:flex;flex-direction:column}
+.source-label{display:block;font-size:13px;color:#a9caff;margin-bottom:8px}
+.source h3{margin:0;line-height:1.55}
+.source .excerpt{padding:0 14px 14px;line-height:1.7;flex:1}
+.source > .source-video,.source-details{border-top:1px solid var(--line);padding:12px 14px;font-size:14px;line-height:1.6}
+.source > .source-video{color:#bad4ff}
+.source a:hover,.source summary:hover{text-decoration:underline}
+.source summary{cursor:pointer}
+@media (max-width:520px){
+  #posts > .section-head{flex-direction:column;align-items:stretch}
+  #posts > .section-head .input{width:100%}
+  .library .btn{min-width:auto;padding:10px}
+}
