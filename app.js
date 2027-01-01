@@ -220,7 +220,7 @@ function renderSources(container, matches, isAnswer) {
     title.append(element("span", "source-label", refs + (articleURL.test(url) ? "Qiita 記事 ↗" : "YouTube ↗")));
     title.append(element("h3", "", hit.title));
     card.append(title);
-    if (!isAnswer) {
+    if (!isAnswer && hit.snippet) {
       const excerpt = String(hit.snippet || "").replace(/\s+/g, " ").trim();
       const prefix = hit.kind === "youtube" ? "動画字幕より　" : "";
       card.append(element("div", "muted small excerpt", prefix + excerpt.slice(0, 140) + (excerpt.length > 140 ? "…" : "")));
@@ -244,7 +244,67 @@ function renderSources(container, matches, isAnswer) {
   return groups.size;
 }
 
-async function queryLibrary(mode) {
+// Public titles and links only. Keystrokes stay on this page.
+let titleIndex;
+function loadTitles() {
+  if (!titleIndex) {
+    titleIndex = fetch("/library-53.json?v=20270101a")
+      .then(res => {
+        if (!res.ok) throw new Error("Title list unavailable");
+        return res.json();
+      })
+      .catch(() => { titleIndex = null; return []; });
+  }
+  return titleIndex;
+}
+
+function matchTitles(items, text) {
+  const normalize = value => value.normalize("NFKC").toLowerCase();
+  const key = normalize(text).trim();
+  if (key.length < 2) return [];
+  const terms = [...new Set(key.match(/[a-z0-9][a-z0-9_+.-]{2,}|[ァ-ヺー]{3,}|[一-龥]{2,}/g) || [])];
+  return items.map(item => {
+    const title = normalize(item.title);
+    const names = [title, ...item.videos.map(v => normalize(v.title))];
+    const score = title.includes(key) ? 1000 : names.some(s => s.includes(key)) ? 900 :
+      terms.reduce((total, term) => total + (names.some(s => s.includes(term)) ? Math.min(term.length, 12) : 0), 0);
+    return { item, score };
+  }).filter(row => row.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2).map(row => row.item);
+}
+
+function initSuggestions(mode, input) {
+  const box = $("#" + mode + "Suggestions");
+  let version = 0;
+  input.addEventListener("focus", loadTitles);
+  const suggest = async event => {
+    const current = ++version;
+    delete box.dataset.done;
+    const text = input.value.trim();
+    box.replaceChildren();
+    $("#" + mode + "Status").textContent = "";
+    $(mode === "ask" ? "#askAnswer" : "#ragResults").replaceChildren();
+    if (event.isComposing || text.length < 2) return;
+    const rows = matchTitles(await loadTitles(), text);
+    if (current !== version || !rows.length) return;
+    const cards = element("div", "grid sources");
+    renderSources(cards, rows, false);
+    box.append(element("span", "muted small", "タイトルからの候補"), cards);
+  };
+  input.addEventListener("input", suggest);
+  input.addEventListener("compositionend", suggest);
+  box.addEventListener("focusout", event => {
+    if (box.dataset.done && !box.contains(event.relatedTarget)) box.replaceChildren();
+  });
+  return () => {
+    ++version;
+    if (box.contains(document.activeElement)) box.dataset.done = "true";
+    else box.replaceChildren();
+  };
+}
+
+async function queryLibrary(mode, clearSuggestions = () => {}) {
   const isAnswer = mode === "ask";
   const input = $("#" + mode + "Query");
   const button = $("#" + mode + "Btn");
@@ -262,7 +322,7 @@ async function queryLibrary(mode) {
   input.readOnly = true;
   status.textContent = isAnswer ? "記事を調べて回答を作成しています…" : "記事を検索しています…";
   const waiting = setTimeout(() => {
-    status.textContent = "処理中です。初回は1分ほどかかることがあります。";
+    status.textContent = isAnswer ? "AIが回答を作成しています。もう少しお待ちください…" : "記事の本文を検索しています。もう少しお待ちください…";
   }, 12000);
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
@@ -284,6 +344,7 @@ async function queryLibrary(mode) {
         renderSources(sources, data.matches, true);
         out.append(sources);
       }
+      clearSuggestions();
       status.textContent = "";
     } else {
       // Prefer a direct title match for short product names, keeping relevance order within each group.
@@ -293,6 +354,7 @@ async function queryLibrary(mode) {
         data.results.sort((a, b) => Number(titleMatch(b)) - Number(titleMatch(a)));
       }
       const count = renderSources(out, data.results, false);
+      if (count) clearSuggestions();
       status.textContent = count ? "関連記事 " + count + " 件" : "該当する記事が見つかりませんでした。別の言葉でお試しください。";
     }
   } catch {
@@ -316,9 +378,12 @@ async function queryLibrary(mode) {
   initFilters();
 
   for (const mode of ["rag", "ask"]) {
-    $("#" + mode + "Btn").addEventListener("click", () => queryLibrary(mode));
-    $("#" + mode + "Query").addEventListener("keydown", e => {
-      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) queryLibrary(mode);
+    const input = $("#" + mode + "Query");
+    const clearSuggestions = initSuggestions(mode, input);
+    const submit = () => queryLibrary(mode, clearSuggestions);
+    $("#" + mode + "Btn").addEventListener("click", submit);
+    input.addEventListener("keydown", e => {
+      if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) submit();
     });
   }
 

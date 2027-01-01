@@ -290,3 +290,7 @@ h1{font-size:18px;margin:0}
   #posts > .section-head .input{width:100%}
   .library .btn{min-width:auto;padding:10px}
 }
+
+.suggestions:not(:empty){margin-top:10px}
+.suggestions .sources{margin-top:6px}
+.suggestions .source-title{flex:1}
