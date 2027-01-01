@@ -248,7 +248,7 @@ function renderSources(container, matches, isAnswer) {
 let titleIndex;
 function loadTitles() {
   if (!titleIndex) {
-    titleIndex = fetch("/library-53.json?v=20270101a")
+    titleIndex = fetch("/library-280.json?v=20270101p63")
       .then(res => {
         if (!res.ok) throw new Error("Title list unavailable");
         return res.json();
@@ -262,11 +262,11 @@ function matchTitles(items, text) {
   const normalize = value => value.normalize("NFKC").toLowerCase();
   const key = normalize(text).trim();
   if (key.length < 2) return [];
-  const terms = [...new Set(key.match(/[a-z0-9][a-z0-9_+.-]{2,}|[ァ-ヺー]{3,}|[一-龥]{2,}/g) || [])];
+  const terms = [...new Set(key.match(/[a-z0-9][a-z0-9_+.-]{2,}|[ァ-ヺー]{3,}|[一-龥]{2,}/g) || [])].slice(0, 20);
   return items.map(item => {
     const title = normalize(item.title);
     const names = [title, ...item.videos.map(v => normalize(v.title))];
-    const score = title.includes(key) ? 1000 : names.some(s => s.includes(key)) ? 900 :
+    const score = title.trim() === key ? 1100 : title.includes(key) ? 1000 : names.some(s => s.includes(key)) ? 900 :
       terms.reduce((total, term) => total + (names.some(s => s.includes(term)) ? Math.min(term.length, 12) : 0), 0);
     return { item, score };
   }).filter(row => row.score > 0)
@@ -339,7 +339,8 @@ async function queryLibrary(mode, clearSuggestions = () => {}) {
       if (!data.answer || !Array.isArray(data.matches)) throw new Error("Invalid answer");
       out.append(element("strong", "", "AI回答"), element("p", "answer-text", data.answer));
       if (data.matches.length) {
-        out.append(element("strong", "", "参考記事と関連動画"));
+        const hasVideos = data.matches.some(hit => hit.videos?.length);
+        out.append(element("strong", "", hasVideos ? "参考記事と関連動画" : "参考記事"));
         const sources = element("div", "grid sources");
         renderSources(sources, data.matches, true);
         out.append(sources);
