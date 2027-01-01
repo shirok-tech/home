@@ -258,6 +258,49 @@ function loadTitles() {
   return titleIndex;
 }
 
+// Merge only articles whose entire search index is ready. Never send typed text.
+let nextCatalogCheck = 0;
+let refreshPending = false;
+const suggestionUpdates = [];
+async function refreshCatalog() {
+  if (refreshPending || Date.now() < nextCatalogCheck) return;
+  refreshPending = true;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 30000);
+  try {
+    const [base, response] = await Promise.all([
+      loadTitles(),
+      fetch(RAG_ENDPOINT, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ catalog: "additions" }),
+        signal: controller.signal
+      })
+    ]);
+    if (!base.length || !response.ok) throw new Error("Catalog unavailable");
+    const { items } = await response.json();
+    if (!Array.isArray(items)) return;
+    const seen = new Set(base.map(item => item.url));
+    const added = [];
+    for (const item of items) {
+      if (!articleURL.test(item?.url) || typeof item.title !== "string" || seen.has(item.url)) continue;
+      seen.add(item.url);
+      added.push({ title: item.title, url: item.url, videos: [] });
+    }
+    const titles = added.concat(base);
+    titleIndex = Promise.resolve(titles);
+    $("#libraryCount").textContent = "Qiita 全" + titles.length + "記事";
+    nextCatalogCheck = Date.now() + 60000;
+    if (added.length) suggestionUpdates.forEach(refresh => refresh());
+  } catch {
+    // The static title list and both query buttons remain available.
+    nextCatalogCheck = Date.now() + 30000;
+  } finally {
+    clearTimeout(timer);
+    refreshPending = false;
+  }
+}
+
 function matchTitles(items, text) {
   const normalize = value => value.normalize("NFKC").toLowerCase();
   const key = normalize(text).trim();
@@ -277,7 +320,8 @@ function matchTitles(items, text) {
 function initSuggestions(mode, input) {
   const box = $("#" + mode + "Suggestions");
   let version = 0;
-  input.addEventListener("focus", loadTitles);
+  let typing = false;
+  input.addEventListener("focus", refreshCatalog);
   const suggest = async event => {
     const current = ++version;
     delete box.dataset.done;
@@ -285,19 +329,24 @@ function initSuggestions(mode, input) {
     box.replaceChildren();
     $("#" + mode + "Status").textContent = "";
     $(mode === "ask" ? "#askAnswer" : "#ragResults").replaceChildren();
-    if (event.isComposing || text.length < 2) return;
+    typing = !event.isComposing && text.length >= 2;
+    if (!typing) return;
     const rows = matchTitles(await loadTitles(), text);
     if (current !== version || !rows.length) return;
     const cards = element("div", "grid sources");
     renderSources(cards, rows, false);
     box.append(element("span", "muted small", "タイトルからの候補"), cards);
   };
+  suggestionUpdates.push(() => {
+    if (typing && !input.readOnly && document.activeElement === input) suggest({});
+  });
   input.addEventListener("input", suggest);
   input.addEventListener("compositionend", suggest);
   box.addEventListener("focusout", event => {
     if (box.dataset.done && !box.contains(event.relatedTarget)) box.replaceChildren();
   });
   return () => {
+    typing = false;
     ++version;
     if (box.contains(document.activeElement)) box.dataset.done = "true";
     else box.replaceChildren();
@@ -386,6 +435,15 @@ async function queryLibrary(mode, clearSuggestions = () => {}) {
     input.addEventListener("keydown", e => {
       if (e.key === "Enter" && !e.isComposing && e.keyCode !== 229) submit();
     });
+  }
+
+  if ("IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (entries.some(entry => entry.isIntersecting)) refreshCatalog();
+    }, { rootMargin: "180px" });
+    observer.observe($("#library"));
+  } else {
+    refreshCatalog();
   }
 
   try {
