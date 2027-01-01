@@ -266,10 +266,15 @@ async function refreshCatalog() {
   if (refreshPending || Date.now() < nextCatalogCheck) return;
   refreshPending = true;
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 30000);
+  const timer = setTimeout(() => controller.abort(), 120000);
   try {
     const [base, response] = await Promise.all([
-      loadTitles(),
+      loadTitles().then(rows => {
+        if (rows.length && $("#libraryCount").textContent === "Qiita 記事検索") {
+          $("#libraryCount").textContent = "Qiita " + rows.length + "記事以上";
+        }
+        return rows;
+      }),
       fetch(RAG_ENDPOINT, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
