@@ -244,65 +244,49 @@ function renderSources(container, matches, isAnswer) {
   return groups.size;
 }
 
-// Public titles and links only. Keystrokes stay on this page.
-let titleIndex;
-function loadTitles() {
-  if (!titleIndex) {
-    titleIndex = fetch("/library-280.json?v=20270101p63")
-      .then(res => {
-        if (!res.ok) throw new Error("Title list unavailable");
-        return res.json();
-      })
-      .catch(() => { titleIndex = null; return []; });
-  }
-  return titleIndex;
-}
-
-// Merge only articles whose entire search index is ready. Never send typed text.
+// Replace the whole catalog, including withdrawals. Keystrokes stay on this page.
+let titleIndex = [];
 let nextCatalogCheck = 0;
 let refreshPending = false;
 const suggestionUpdates = [];
 async function refreshCatalog() {
   if (refreshPending || Date.now() < nextCatalogCheck) return;
   refreshPending = true;
+  titleIndex = [];
+  suggestionUpdates.forEach(refresh => refresh());
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 120000);
   try {
-    const [base, response] = await Promise.all([
-      loadTitles().then(rows => {
-        if (rows.length && $("#libraryCount").textContent === "Qiita 記事検索") {
-          $("#libraryCount").textContent = "Qiita " + rows.length + "記事以上";
-        }
-        return rows;
-      }),
-      fetch(RAG_ENDPOINT, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ catalog: "additions" }),
-        signal: controller.signal
-      })
-    ]);
-    if (!base.length || !response.ok) throw new Error("Catalog unavailable");
-    const { items } = await response.json();
-    if (!Array.isArray(items)) return;
-    const seen = new Set(base.map(item => item.url));
-    const added = [];
+    const response = await fetch(RAG_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ catalog: "public" }),
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error("Catalog unavailable");
+    const { scope, items } = await response.json();
+    if (scope !== "public" || !Array.isArray(items)) throw new Error("Invalid catalog");
+    const seen = new Set();
+    let videos = 0;
     for (const item of items) {
-      if (!articleURL.test(item?.url) || typeof item.title !== "string" || seen.has(item.url)) continue;
+      if (!articleURL.test(item?.url) || seen.has(item.url) || typeof item.title !== "string" ||
+          !Array.isArray(item.videos) || item.videos.some(v => !videoURL.test(v?.url) || typeof v.title !== "string")) {
+        throw new Error("Invalid catalog entry");
+      }
       seen.add(item.url);
-      added.push({ title: item.title, url: item.url, videos: [] });
+      videos += item.videos.length;
     }
-    const titles = added.concat(base);
-    titleIndex = Promise.resolve(titles);
-    $("#libraryCount").textContent = "Qiita 全" + titles.length + "記事";
+    titleIndex = items;
+    $("#libraryCount").textContent = "Qiita 全" + items.length + "記事 · 関連動画 " + videos + "本";
     nextCatalogCheck = Date.now() + 60000;
-    if (added.length) suggestionUpdates.forEach(refresh => refresh());
   } catch {
-    // The static title list and both query buttons remain available.
+    // Never restore withdrawn titles from a static snapshot.
+    $("#libraryCount").textContent = "Qiita 記事検索";
     nextCatalogCheck = Date.now() + 30000;
   } finally {
     clearTimeout(timer);
     refreshPending = false;
+    suggestionUpdates.forEach(refresh => refresh());
   }
 }
 
@@ -324,27 +308,28 @@ function matchTitles(items, text) {
 
 function initSuggestions(mode, input) {
   const box = $("#" + mode + "Suggestions");
-  let version = 0;
   let typing = false;
   input.addEventListener("focus", refreshCatalog);
-  const suggest = async event => {
-    const current = ++version;
+  function showMatches() {
+    box.replaceChildren();
+    if (!typing || input.readOnly || !titleIndex.length) return;
+    const rows = matchTitles(titleIndex, input.value);
+    if (!rows.length) return;
+    const cards = element("div", "grid sources");
+    renderSources(cards, rows, false);
+    box.append(element("span", "muted small", "タイトルからの候補"), cards);
+  }
+  const suggest = event => {
     delete box.dataset.done;
     const text = input.value.trim();
     box.replaceChildren();
     $("#" + mode + "Status").textContent = "";
     $(mode === "ask" ? "#askAnswer" : "#ragResults").replaceChildren();
     typing = !event.isComposing && text.length >= 2;
-    if (!typing) return;
-    const rows = matchTitles(await loadTitles(), text);
-    if (current !== version || !rows.length) return;
-    const cards = element("div", "grid sources");
-    renderSources(cards, rows, false);
-    box.append(element("span", "muted small", "タイトルからの候補"), cards);
+    refreshCatalog();
+    showMatches();
   };
-  suggestionUpdates.push(() => {
-    if (typing && !input.readOnly && document.activeElement === input) suggest({});
-  });
+  suggestionUpdates.push(showMatches);
   input.addEventListener("input", suggest);
   input.addEventListener("compositionend", suggest);
   box.addEventListener("focusout", event => {
@@ -352,7 +337,6 @@ function initSuggestions(mode, input) {
   });
   return () => {
     typing = false;
-    ++version;
     if (box.contains(document.activeElement)) box.dataset.done = "true";
     else box.replaceChildren();
   };
@@ -387,6 +371,13 @@ async function queryLibrary(mode, clearSuggestions = () => {}) {
       body: JSON.stringify(isAnswer ? { question: text, top: 5 } : { q: text, top: 8 }),
       signal: controller.signal
     });
+    if (response.status === 409) {
+      clearSuggestions();
+      status.textContent = "記事が更新されました。もう一度お試しください。";
+      nextCatalogCheck = 0;
+      refreshCatalog();
+      return;
+    }
     if (!response.ok) throw new Error("Request failed");
     const data = await response.json();
     if (isAnswer) {
@@ -409,7 +400,7 @@ async function queryLibrary(mode, clearSuggestions = () => {}) {
         data.results.sort((a, b) => Number(titleMatch(b)) - Number(titleMatch(a)));
       }
       const count = renderSources(out, data.results, false);
-      if (count) clearSuggestions();
+      clearSuggestions();
       status.textContent = count ? "関連記事 " + count + " 件" : "該当する記事が見つかりませんでした。別の言葉でお試しください。";
     }
   } catch {
