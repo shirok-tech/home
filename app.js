@@ -205,6 +205,15 @@ function sourceLink(url, text, className) {
 const articleURL = /^https:\/\/qiita\.com\/shirok\/items\/[a-f0-9]{20}$/;
 const videoURL = /^https:\/\/www\.youtube\.com\/watch\?v=[\w-]{11}$/;
 
+function clipLink(part, ref = "") {
+  const seconds = part.startSec;
+  if (part.kind !== "youtube" || !Number.isInteger(seconds) || seconds < 0 || seconds > 86400) return;
+  const url = "https://www.youtube.com/watch?v=" + part.videoId;
+  if (!videoURL.test(url) || !part.videos?.some(v => v.url === url)) return;
+  const time = Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  return sourceLink(url + "&t=" + seconds + "s", ref + "▶ " + time + " から再生", "source-video");
+}
+
 function renderSources(container, matches, isAnswer) {
   const groups = new Map();
   matches.forEach((hit, index) => {
@@ -222,8 +231,12 @@ function renderSources(container, matches, isAnswer) {
     card.append(title);
     if (!isAnswer && hit.snippet) {
       const excerpt = String(hit.snippet || "").replace(/\s+/g, " ").trim();
-      const prefix = hit.kind === "youtube" ? "動画字幕より　" : hit.kind === "video_info" ? "動画タイトル・概要欄より　" : "";
+      const prefix = hit.kind === "youtube" ? (hit.trackType === "asr" ? "自動字幕より　" : "動画の文字起こしより　") : hit.kind === "video_info" ? "動画タイトル・概要欄より　" : "";
       card.append(element("div", "muted small excerpt", prefix + excerpt.slice(0, 140) + (excerpt.length > 140 ? "…" : "")));
+    }
+    for (const {hit: part, number} of group) {
+      const jump = clipLink(part, isAnswer ? number + " " : "");
+      if (jump) card.append(jump);
     }
     for (const video of hit.videos || []) {
       if (videoURL.test(video.url)) {
@@ -234,7 +247,7 @@ function renderSources(container, matches, isAnswer) {
       const details = element("details", "source-details");
       details.append(element("summary", "", "回答の根拠を表示"));
       for (const { hit: part, number } of group) {
-        const label = part.kind === "youtube" ? " 動画字幕　" : part.kind === "video_info" ? " 動画タイトル・概要欄　" : " 記事本文　";
+        const label = part.kind === "youtube" ? (part.trackType === "asr" ? " 自動字幕　" : part.trackType === "manual" ? " 動画字幕　" : " 文字起こし　") : part.kind === "video_info" ? " 動画タイトル・概要欄　" : " 記事本文　";
         details.append(element("p", "muted small", number + label + part.snippet));
       }
       card.append(details);
