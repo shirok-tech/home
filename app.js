@@ -222,7 +222,7 @@ function renderSources(container, matches, isAnswer) {
     card.append(title);
     if (!isAnswer && hit.snippet) {
       const excerpt = String(hit.snippet || "").replace(/\s+/g, " ").trim();
-      const prefix = hit.kind === "youtube" ? "動画字幕より　" : "";
+      const prefix = hit.kind === "youtube" ? "動画字幕より　" : hit.kind === "video_info" ? "動画タイトル・概要欄より　" : "";
       card.append(element("div", "muted small excerpt", prefix + excerpt.slice(0, 140) + (excerpt.length > 140 ? "…" : "")));
     }
     for (const video of hit.videos || []) {
@@ -234,7 +234,7 @@ function renderSources(container, matches, isAnswer) {
       const details = element("details", "source-details");
       details.append(element("summary", "", "回答の根拠を表示"));
       for (const { hit: part, number } of group) {
-        const label = part.kind === "youtube" ? " 動画字幕　" : " 記事本文　";
+        const label = part.kind === "youtube" ? " 動画字幕　" : part.kind === "video_info" ? " 動画タイトル・概要欄　" : " 記事本文　";
         details.append(element("p", "muted small", number + label + part.snippet));
       }
       card.append(details);
